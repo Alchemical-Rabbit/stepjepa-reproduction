@@ -91,10 +91,12 @@ def tokenize_problems(problems, L_s: int, L_a: int, max_prompt: int = 320,
     steps_t = st_pad.view(len(steps), S, L_s)
     step_len = st_len.view(len(steps), S)
     answer, answer_len = _pad(answers, L_a)
-    # packed sequences for the text baselines (no inter-step padding)
+    # packed sequences for the text baselines (no inter-step padding).
+    # Strip each step's trailing EOS: keeping it would terminate greedy generation
+    # after the first step, so only the final answer carries EOS.
     cots, directs, ca, da = [], [], [], []
     for i, p in enumerate(problems):
-        body = [t for s in steps[i][1:] for t in s]
+        body = [t for s in steps[i][1:] for t in s[:-1]]
         c = prompts[i] + body + answers[i]
         cots.append(c)
         ca.append(len(prompts[i]) + len(body))

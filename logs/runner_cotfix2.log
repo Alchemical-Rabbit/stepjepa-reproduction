@@ -1,0 +1,3 @@
+[start] pq_cotfix_s0 :: train.seed=0 method=cot
+[done]  pq_cotfix_s0
+[start] pq_cotfix_depth2_s0 :: train.seed=0 method=cot data.depth=2

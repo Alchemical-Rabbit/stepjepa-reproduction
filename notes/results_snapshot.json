@@ -36,6 +36,19 @@
         "5/5"
       ]
     },
+    "pq_cotfix": {
+      "n": 1,
+      "mean": 61.25,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_cotfix_s0": 61.25
+      },
+      "per_seed_final": {
+        "pq_cotfix_s0": 64.875
+      },
+      "paper": null
+    },
     "pq_depth2": {
       "n": 1,
       "mean": 81.625,
@@ -62,19 +75,6 @@
       },
       "paper": null
     },
-    "pq_gate_cot": {
-      "n": 1,
-      "mean": 54.75,
-      "std": 0.0,
-      "grok": "0/1",
-      "per_seed_val_selected": {
-        "pq_gate_cot_s0": 54.75
-      },
-      "per_seed_final": {
-        "pq_gate_cot_s0": 27.25
-      },
-      "paper": null
-    },
     "pq_gate_direct": {
       "n": 1,
       "mean": 52.375,
@@ -89,15 +89,17 @@
       "paper": null
     },
     "pq_nojepa": {
-      "n": 1,
-      "mean": 61.625,
-      "std": 0.0,
-      "grok": "0/1",
+      "n": 2,
+      "mean": 58.125,
+      "std": 4.949747468305833,
+      "grok": "0/2",
       "per_seed_val_selected": {
-        "pq_nojepa_s0": 61.625
+        "pq_nojepa_s0": 61.625,
+        "pq_nojepa_s1": 54.625
       },
       "per_seed_final": {
-        "pq_nojepa_s0": 61.625
+        "pq_nojepa_s0": 61.625,
+        "pq_nojepa_s1": 58.75
       },
       "paper": [
         51.46,
@@ -147,6 +149,14 @@
       "test8": null,
       "test10": null
     },
+    "pq_cotfix_s0": {
+      "final_test": 64.875,
+      "peak_test": 65.625,
+      "best_val": 74.5,
+      "wall_s": 1764.58926820755,
+      "test8": null,
+      "test10": null
+    },
     "pq_depth2_s0": {
       "final_test": 79.875,
       "peak_test": 81.625,
@@ -163,14 +173,6 @@
       "test8": null,
       "test10": null
     },
-    "pq_gate_cot_s0": {
-      "final_test": 27.25,
-      "peak_test": 54.75,
-      "best_val": 46.0,
-      "wall_s": 1133.3131399154663,
-      "test8": null,
-      "test10": null
-    },
     "pq_gate_direct_s0": {
       "final_test": 50.625,
       "peak_test": 54.25,
@@ -184,6 +186,14 @@
       "peak_test": 66.375,
       "best_val": 68.5,
       "wall_s": 3889.67857503891,
+      "test8": null,
+      "test10": null
+    },
+    "pq_nojepa_s1": {
+      "final_test": 58.75,
+      "peak_test": 61.375,
+      "best_val": 65.0,
+      "wall_s": 3582.939343690872,
       "test8": null,
       "test10": null
     }

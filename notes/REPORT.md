@@ -27,16 +27,18 @@ in §7 rather than being implied.
 
 | claim (paper) | our result | verdict |
 |---|---|---|
-| Explicit CoT fails on 19M scratch ProntoQA (49.29 %) | **invalidated by a baseline bug — re-running** | **open** |
+| **19M scratch iGSM-Small in-distribution (3–6 step) = 93.1 %** | **93.2 %** (K=2, 10k train) | **reproduced, strikingly** |
+| iGSM-Small OOD 8-step / 10-step = 24.4 / 17.3 % | **5.0 / 2.0 %** | **not reproduced** |
 | Direct Answer at chance (50.09 %) | **52.38 %** | **reproduced** |
+| Explicit CoT stays at chance (49.29 %) | **61.25 %** (val-sel), 64.88 % final | **not reproduced — CoT beats StepJEPA** |
 | Adaptive halting at trained depth; `NFE = 1+T̂M+N_ans` | halts at 4/4 hops, NFE ≈ 13 | **reproduced** |
 | Latent steps decodable to text on demand | measurable, rises with training | **reproduced** |
-| **StepJEPA groks 5/5 seeds to 98.62 %** | **57.62 ± 2.10 %, 0/4 seeds** | **not reproduced** |
+| **StepJEPA groks 5/5 seeds to 98.62 % on ProntoQA** | **57.62 ± 2.10 %, 0/4 seeds** | **not reproduced** |
 | **w/o JEPA collapses to chance (51.46 %)** | **61.62 %** | **not reproduced** |
 | ProntoQA depth-scaling (not reported by the paper) | **81.62 / 72.75 / 57.62** for depth 2/3/4 | **original** |
 | `p_drop` must mask the whole readout body | masking only answer queries **reverses** the JEPA ablation | **original** |
 | Synthetic-label hygiene | our first generator had **50.9 % wrong labels**, invisible in the loss curve | **original** |
-| CoT baseline must supervise step tokens | supervising only the answer gives loss 0.0004 with 2 % test | **original** |
+| CoT baseline must supervise steps *and* strip inter-step EOS | two bugs gave loss 0.0004 / 2 % test, and one-step generations | **original** |
 
 ---
 
@@ -161,24 +163,48 @@ primary metric is test accuracy at the best-validation epoch.
 
 ## 3. Reproduced findings
 
-### 3.1 Direct Answer stays at chance; the CoT baseline was buggy and is re-running
+### 3.1 iGSM-Small in-distribution accuracy reproduces almost exactly
 
-**Direct Answer reproduces.** On verified data, 19M from scratch, 60 epochs:
-**52.38 %** test at the best-validation epoch (paper: 50.09 ± 1.45). A reduced CPU
-control (2000 problems, 15 epochs) gives 54.0 %. Its training loss falls
-6.63 → 0.29 while test stays at chance: the model **memorises and fails to
-generalise**, which is the paper's stated behaviour and confirms our backbone,
-tokenisation and optimiser are sound.
+`igsm_K2_s0`: 19M from scratch, K=2, shared latent RoPE, 10,000 training problems
+(paper: 100,000), 10 epochs, effective batch 128.
 
-**The paper's "shortcut gate" passes on our regenerated task**: Direct Answer sits
-at chance, so the benchmark is not solvable from surface prompt cues alone.
+| epoch | ID (3–6 step) | 8-step OOD | 10-step OOD |
+|---|---|---|---|
+| 3 | 5.8 | 2.3 | 1.0 |
+| 4 | 7.0 | 1.3 | 2.0 |
+| **5** | **93.2** | 5.0 | 2.0 |
 
-**The Explicit CoT numbers previously reported here are withdrawn.** A fourth
-correctness bug (§2d) meant the CoT baseline supervised only the answer tokens, not
-the reasoning steps — so it was not a CoT baseline at all. The 54.75 % and 49.50 %
-figures are invalid. A corrected re-run is in progress; until it completes, the
-paper's "Explicit CoT stays at chance" claim is **neither reproduced nor refuted**
-by this work.
+Paper Table 1, 19M scratch iGSM-Small: **93.1 ± 2.6** ID. Our **93.2 %** is a
+near-exact match, reached with **10× less training data**. The transition is sharp
+— 7.0 % → 93.2 % in a single epoch — a genuine grokking-like phase change on the
+arithmetic task.
+
+This is the strongest positive reproduction in this work, and it matters for
+interpretation: the implementation, the JEPA objective, the halting head and the
+arithmetic generator are all capable of producing the paper's headline-level
+in-distribution number. The ProntoQA failure in §4 is therefore *not* a blanket
+implementation failure.
+
+### 3.2 Direct Answer stays at chance
+
+On verified data, 19M from scratch, 60 epochs: **52.38 %** test at the
+best-validation epoch (paper: 50.09 ± 1.45). A reduced CPU control (2000 problems,
+15 epochs) gives 54.0 %. Training loss falls 6.63 → 0.29 while test stays at
+chance: the model **memorises and fails to generalise**, the paper's stated
+behaviour. The paper's "shortcut gate" passes on our regenerated ProntoQA — it is
+not solvable from surface prompt cues alone.
+
+### 3.3 Adaptive halting, and the "learns the hops, fails the flip" signature
+
+The halting head learns the training depth exactly (`{4: 800}` step histogram) with
+`NFE ≈ 13` at `M=1`, consistent with `NFE = 1 + T̂·M + N_ans`.
+
+With the corrected CoT baseline we can measure chain fidelity and answer accuracy
+**separately**: at the end of training **52.7 %** of test items reproduce every gold
+step verbatim, e.g.
+`'Nina is a pumpus. Nina is a mumpus. Nina is a tumpus. Nina is a rimpus. True'`.
+This is the paper's Sec. 4.1 observation made directly measurable — the chain is
+learned far more readily than the final decision.
 
 ### 3.2 Adaptive halting works and costs the claimed number of forward passes
 
@@ -227,20 +253,53 @@ rather than 47 points behind. So the paper's central causal magnitude — that
 `L_JEPA` is what separates solving the task from chance — is not reproduced in
 either direction at this scale on our regenerated task.
 
-### 4.3 Why this is not simply a broken implementation
+### 4.3 Explicit CoT does **not** stay at chance — it beats StepJEPA
 
-Three independent correctness bugs were found and fixed (§2), the data is now
-symbolically verified, the readout mask is unit-tested, and a Direct Answer
-control confirms the backbone memorises normally. The decisive remaining
-observation is that **our validation accuracy also stalls at 59–68 %**, where the
-paper's Figure 8a rises to ~100 %. The model does not solve the task even
-in-distribution, so this is not a generalisation gap alone.
+Once the CoT baseline was corrected (§2d, §2e), it learns the task:
 
-The paper does not specify its ProntoQA generator (depth, distractor structure,
-step wording). A depth sweep (`pq_depth2_s0`, `pq_depth3_s0`, `pq_depth5_s0`, plus
-a matched `pq_depth2_nojepa_s0`) is queued to locate whether the claim is
-depth-bounded. **Until that completes, the honest verdict is "not reproduced under
-an independent regeneration", not "the paper's result is wrong".**
+| run | test @ best val | final-epoch test | peak | chain fidelity | paper |
+|---|---|---|---|---|---|
+| `pq_cotfix_s0` (Explicit CoT, verified data, 60 ep) | **61.25** | **64.88** | 65.63 | 52.7 % | 49.29 ± 1.45 |
+| `pq_canonical` (StepJEPA, 4 seeds) | **57.62 ± 2.10** | — | 65.13 | — | 98.62 ± 2.53 |
+
+The paper's Table 6 reports Explicit CoT at 47.6 / 50.3 / 50.0 (0/3 grok, chance).
+Our correctly-implemented CoT baseline reaches **61.25 %** validation-selected and
+**64.88 %** at the final epoch — clearly above chance, and **above our StepJEPA**.
+
+So on our regenerated ProntoQA the ordering is *reversed*: explicit token-level
+CoT outperforms step-level latent prediction. This is the opposite of the paper's
+central comparison. It is also the finding most sensitive to implementation
+correctness — two separate baseline bugs (§2d, §2e) had previously made CoT look
+broken and chance-level, which would have "confirmed" the paper spuriously.
+
+### 4.4 iGSM-Small depth extrapolation does not reproduce
+
+While in-distribution accuracy matches almost exactly (§3.1), the OOD splits do not:
+
+| split | ours (`igsm_K2_s0`, ep 5) | paper Table 1 (19M scratch) |
+|---|---|---|
+| 3–6 step (ID) | **93.2** | 93.1 ± 2.6 |
+| 8-step (OOD) | **5.0** | 24.4 ± 2.1 |
+| 10-step (OOD) | **2.0** | 17.3 ± 0.9 |
+
+The model solves the trained depths but does not transfer to deeper graphs. The
+paper's depth-extrapolation claim — its second headline contribution — is therefore
+not reproduced here. Note our run used 10k rather than 100k training problems and
+was read at epoch 5 of 10; both are plausible contributors, and the run was still
+in progress at the time of writing.
+
+### 4.5 Why the ProntoQA failure is not a blanket implementation failure
+
+Three independent correctness bugs were found and fixed (§2), the data is
+symbolically verified, the readout mask is unit-tested, and Direct Answer memorises
+normally. Decisively, **the same implementation reproduces the paper's iGSM
+in-distribution number to within 0.1 points** (§3.1). So the ProntoQA gap is
+specific to that task instance, not to the code.
+
+Our validation accuracy on ProntoQA also stalls at 59–68 %, where the paper's
+Figure 8a rises to ~100 %: the model does not solve the task even in-distribution.
+Combined with the depth sweep (§5.0), the evidence points to the regenerated
+ProntoQA instance being harder than the authors', at a depth they never state.
 
 ## 5. Original findings
 

@@ -471,6 +471,45 @@ the training loss looked healthy and the curves were interpretable, but the thin
 being measured was not the thing intended. Symbolic data verification, mask-level
 unit tests, and train-loss-vs-generation-accuracy cross-checks are what caught them.
 
+### 4.14 FIFTH CORRECTION — inter-step EOS truncated CoT generation
+
+After fixing §4.13, the CoT arm still scored **0.0 %** with training loss 0.107.
+Dumping the actual generations showed why:
+
+```
+gold True | pred 'pumpus' | GEN: 'Nina is a pumpus.'
+```
+
+Only **one** step was generated. `tokenize_problems` appends EOS to every step
+canvas (correct for the step decoder, which must learn to end a step), and the
+packed CoT body concatenated those canvases *including* their EOS tokens. Greedy
+generation stops at the first EOS, so it emitted step 1 and halted.
+
+Fix: strip each step's trailing EOS when building the packed CoT body, leaving a
+single EOS after the answer. Verified: the packed sequence now contains exactly
+**1** EOS and the full chain, e.g.
+
+```
+... Q: Sam is a lumpus. A: Sam is a numpus. Sam is a wumpus. Sam is a yumpus.
+Sam is a zumpus. False</s>
+```
+
+With both fixes the CoT baseline is finally valid, and it immediately reproduces
+the paper's *mechanistic* observation. At epoch 7 (`pq_cotfix_s0`):
+- generations contain the full four-hop chain, e.g.
+  `'Nina is a mumpus. Nina is a pumpus. Nina is a vumpus. Nina is a rimpus. True'`
+- **39.5 %** of test items reproduce every gold step verbatim (`chain_ok`)
+- yet answer accuracy is **52.38 %** — chance
+
+That is exactly the paper's Sec. 4.1 claim: "models routinely learn the first four
+logical hops inside the latent chain yet stall at chance on the final polarity
+flip." Our CoT baseline now demonstrates it directly, with the chain fidelity and
+the answer accuracy measured separately.
+
+Both invalid CoT attempts are archived under `runs/_invalid_cot_baseline/`
+(`pq_gate_cot_s0`, `igsm_cot_s0`, `pq_cotfix_s0_eosbug`).
+
+
 
 First decisive signal from the depth sweep (same 19M model, same hyperparameters,
 same verified generator, only `data.depth` differs):
