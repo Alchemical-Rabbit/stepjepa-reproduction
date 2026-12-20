@@ -1,0 +1,1 @@
+[{"run_name": "pq_cotfix_s0", "preset": "prontoqa", "set": {"train.seed": 0, "method": "cot"}}, {"run_name": "pq_cotfix_s1", "preset": "prontoqa", "set": {"train.seed": 1, "method": "cot"}}, {"run_name": "pq_cotfix_depth2_s0", "preset": "prontoqa", "set": {"train.seed": 0, "method": "cot", "data.depth": 2}}]

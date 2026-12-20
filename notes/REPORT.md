@@ -27,7 +27,7 @@ in §7 rather than being implied.
 
 | claim (paper) | our result | verdict |
 |---|---|---|
-| Explicit CoT fails on 19M scratch ProntoQA (49.29 %) | **54.75 %** | **reproduced** |
+| Explicit CoT fails on 19M scratch ProntoQA (49.29 %) | **invalidated by a baseline bug — re-running** | **open** |
 | Direct Answer at chance (50.09 %) | **52.38 %** | **reproduced** |
 | Adaptive halting at trained depth; `NFE = 1+T̂M+N_ans` | halts at 4/4 hops, NFE ≈ 13 | **reproduced** |
 | Latent steps decodable to text on demand | measurable, rises with training | **reproduced** |
@@ -36,6 +36,7 @@ in §7 rather than being implied.
 | ProntoQA depth-scaling (not reported by the paper) | **81.62 / 72.75 / 57.62** for depth 2/3/4 | **original** |
 | `p_drop` must mask the whole readout body | masking only answer queries **reverses** the JEPA ablation | **original** |
 | Synthetic-label hygiene | our first generator had **50.9 % wrong labels**, invisible in the loss curve | **original** |
+| CoT baseline must supervise step tokens | supervising only the answer gives loss 0.0004 with 2 % test | **original** |
 
 ---
 
@@ -142,45 +143,42 @@ split: `prontoqa.verify_labels()` (reachability solver) and
 and answers). Post-fix verification: depth 2/4/5 × 3000 ProntoQA problems pass;
 3800 iGSM problems have zero arithmetic errors.
 
+**(d) The Explicit CoT baseline never supervised its reasoning steps.** In
+`packed_batch`, the CoT arm's supervision start was set to the *answer* offset
+rather than the end of the prompt. The step tokens were therefore present in the
+input but carried no loss, so the model was trained to answer given a
+teacher-forced chain, while at test time it had to *generate* a chain it had never
+been trained to produce. This is not an Explicit CoT baseline.
+
+The signature was unmistakable once seen: on iGSM the CoT arm reached training
+loss **0.0004** with test accuracy **2.0 %**. Fixed by starting supervision at
+`prompt_len` for the CoT arm (verified: epoch-0 loss rises 4.35 → 8.63, consistent
+with the added step tokens). All CoT numbers measured before this fix are
+withdrawn; `runs/_invalid_cot_baseline/` holds them.
+
 Also adopted from Appendix B: **checkpoints are validation-selected**, so the
 primary metric is test accuracy at the best-validation epoch.
 
 ## 3. Reproduced findings
 
-### 3.1 Matched text baselines stay at chance on ProntoQA
+### 3.1 Direct Answer stays at chance; the CoT baseline was buggy and is re-running
 
-The paper's most surprising baseline claim is that **Explicit CoT fine-tuning
-fails** on 19M from-scratch ProntoQA (Table 6: 47.6 / 50.3 / 50.0 → 49.29 ± 1.45,
-0/3 grok). This reproduces.
+**Direct Answer reproduces.** On verified data, 19M from scratch, 60 epochs:
+**52.38 %** test at the best-validation epoch (paper: 50.09 ± 1.45). A reduced CPU
+control (2000 problems, 15 epochs) gives 54.0 %. Its training loss falls
+6.63 → 0.29 while test stays at chance: the model **memorises and fails to
+generalise**, which is the paper's stated behaviour and confirms our backbone,
+tokenisation and optimiser are sound.
 
-| method | ours (test @ best val, **verified data**) | paper | agreement |
-|---|---|---|---|
-| Explicit CoT, 19M scratch, 60 ep | **54.75 %** (1 seed) | 49.29 ± 1.45 (3 seeds) | yes — chance |
-| Direct Answer, 19M scratch, 60 ep | **52.38 %** (1 seed) | 50.09 ± 1.45 | yes — chance |
-| Direct Answer (reduced CPU control: 2000 problems, 15 ep) | 54.0 % | 50.09 ± 1.45 | yes, qualitatively |
+**The paper's "shortcut gate" passes on our regenerated task**: Direct Answer sits
+at chance, so the benchmark is not solvable from surface prompt cues alone.
 
-Both matched text baselines sit at chance on the verified task, reproducing the
-paper's claim that neither explicit CoT nor direct answering solves 19M
-from-scratch ProntoQA.
-
-Two details worth recording:
-- **Explicit CoT degrades late in training.** Its final-epoch test accuracy is
-  **27.25 %**, far *below* chance, while its validation-selected value is 54.75 %.
-  Reporting the final epoch instead of the validation-selected checkpoint would
-  have produced a misleadingly dramatic "CoT is anti-correlated" result. This is
-  exactly why the paper's validation-selection protocol matters.
-- The earlier CoT run on the pre-label-fix generator gave 49.50 % with a balanced
-  prediction distribution (395 "True" / 372 "False" / 33 empty over 800 items),
-  confirming chance-level behaviour rather than a constant predictor.
-
-The Direct Answer control is diagnostic in a second way: its training loss falls
-6.63 → 0.29 while test stays at chance. The model **memorises and fails to
-generalise**, which is the paper's stated behaviour and also confirms our
-backbone, tokenisation and optimiser are sound.
-
-**The paper's "shortcut gate" therefore passes on our regenerated task**: Direct
-Answer sits at chance (52.38 %), so the benchmark is not solvable from surface
-prompt cues alone.
+**The Explicit CoT numbers previously reported here are withdrawn.** A fourth
+correctness bug (§2d) meant the CoT baseline supervised only the answer tokens, not
+the reasoning steps — so it was not a CoT baseline at all. The 54.75 % and 49.50 %
+figures are invalid. A corrected re-run is in progress; until it completes, the
+paper's "Explicit CoT stays at chance" claim is **neither reproduced nor refuted**
+by this work.
 
 ### 3.2 Adaptive halting works and costs the claimed number of forward passes
 

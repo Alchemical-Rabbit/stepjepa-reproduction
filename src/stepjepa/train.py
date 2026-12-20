@@ -147,9 +147,13 @@ def step_decoding_accuracy(model, b, split, idx, tk, device):
 
 def packed_batch(split, idx, method):
     if method == "cot":
-        ids, lens, sup = split.cot[idx], split.cot_len[idx], split.cot_ans_start[idx]
+        # Explicit CoT must supervise the STEP tokens as well as the answer;
+        # supervising only the answer leaves generation of the chain untrained.
+        ids, lens = split.cot[idx], split.cot_len[idx]
+        sup = split.prompt_len[idx]
     else:
-        ids, lens, sup = split.direct[idx], split.direct_len[idx], split.direct_ans_start[idx]
+        ids, lens = split.direct[idx], split.direct_len[idx]
+        sup = split.direct_ans_start[idx]
     m = int(lens.max())
     return ids[:, :m], lens, sup
 

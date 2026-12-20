@@ -440,7 +440,37 @@ paper's validation-selection protocol (Appendix B) is load-bearing.
 The shortcut gate passes: Direct Answer at chance means our regenerated task is
 not solvable from surface prompt cues.
 
-### 4.12 DEPTH IS THE KEY VARIABLE — depth 2 learns, depth 4 stalls
+### 4.13 FOURTH CORRECTION — the Explicit CoT baseline never supervised its steps
+
+Found while investigating an iGSM anomaly: `igsm_cot_s0` reached training loss
+**0.0004** with test accuracy **2.0 %**. A near-zero teacher-forced loss alongside
+near-zero generation accuracy is the signature of a train/inference mismatch.
+
+Cause: in `packed_batch`, the CoT arm's supervision start was `cot_ans_start`
+(the answer offset) instead of `prompt_len`. The reasoning-step tokens were present
+in the input but carried **no loss**. So the model learned to answer *given* a
+teacher-forced chain, while at test time it had to *generate* a chain it had never
+been trained to produce. That is not an Explicit CoT baseline.
+
+Fix: supervision starts at `prompt_len` for the CoT arm. Verified on a reduced CPU
+run — epoch-0 loss rises from 4.35 (answer only) to 8.63 (steps + answer), the
+expected effect of adding the step tokens.
+
+Consequence: **all Explicit CoT numbers are withdrawn** — `pq_gate_cot_s0` (54.75 %
+val-selected, 27.25 % final) and the earlier pre-label-fix 49.50 %. Archived to
+`runs/_invalid_cot_baseline/`. The report's §3.1 no longer claims the CoT result
+reproduces; it is marked open pending corrected re-runs (`tasks/cotfix.json`:
+`pq_cotfix_s0`, `pq_cotfix_s1`, `pq_cotfix_depth2_s0`).
+
+Direct Answer is unaffected (it correctly supervises only the answer, and its
+generation is the answer), so its 52.38 % stands. StepJEPA is unaffected: its
+auxiliary `w_cot` term uses a separate path that already supervises steps + answer.
+
+**This is the fourth correctness bug.** The pattern across all four is the same:
+the training loss looked healthy and the curves were interpretable, but the thing
+being measured was not the thing intended. Symbolic data verification, mask-level
+unit tests, and train-loss-vs-generation-accuracy cross-checks are what caught them.
+
 
 First decisive signal from the depth sweep (same 19M model, same hyperparameters,
 same verified generator, only `data.depth` differs):

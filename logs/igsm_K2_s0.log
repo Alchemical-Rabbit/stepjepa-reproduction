@@ -1,1 +1,2 @@
 [params] non-embedding=18.88M total=43.76M
+[ep   0] loss=28.4403 val=3.00 test=3.40 (484s)

@@ -1,0 +1,63 @@
+{
+  "run": "igsm_cot_s0",
+  "method": "cot",
+  "seed": 0,
+  "best_val": 1.0,
+  "final_test": 1.2,
+  "peak_test": 2.0,
+  "history": [
+    {
+      "epoch": 0,
+      "val": 0.0,
+      "test": 0.6
+    },
+    {
+      "epoch": 1,
+      "val": 0.5,
+      "test": 1.4
+    },
+    {
+      "epoch": 2,
+      "val": 0.0,
+      "test": 2.0
+    },
+    {
+      "epoch": 3,
+      "val": 0.5,
+      "test": 1.8
+    },
+    {
+      "epoch": 4,
+      "val": 0.0,
+      "test": 0.0
+    },
+    {
+      "epoch": 5,
+      "val": 0.0,
+      "test": 0.0
+    },
+    {
+      "epoch": 6,
+      "val": 1.0,
+      "test": 1.8
+    },
+    {
+      "epoch": 7,
+      "val": 1.0,
+      "test": 2.0
+    },
+    {
+      "epoch": 8,
+      "val": 1.0,
+      "test": 1.8
+    },
+    {
+      "epoch": 9,
+      "val": 0.5,
+      "test": 1.2
+    }
+  ],
+  "params_non_emb": 18880896,
+  "params_total": 43756033,
+  "wall_s": 1759.1732318401337
+}

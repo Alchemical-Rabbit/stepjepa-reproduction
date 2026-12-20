@@ -6,3 +6,7 @@
 [ep   4] loss=0.0030 val=0.00 test=0.00 (837s)
 [ep   5] loss=0.0006 val=0.00 test=0.00 (1018s)
 [ep   6] loss=0.0005 val=1.00 test=1.80 (1201s)
+[ep   7] loss=0.0004 val=1.00 test=2.00 (1387s)
+[ep   8] loss=0.0003 val=1.00 test=1.80 (1575s)
+[ep   9] loss=0.0003 val=0.50 test=1.20 (1759s)
+{"run": "igsm_cot_s0", "method": "cot", "seed": 0, "best_val": 1.0, "final_test": 1.2, "peak_test": 2.0, "params_non_emb": 18880896, "params_total": 43756033, "wall_s": 1759.1732318401337}
