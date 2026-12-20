@@ -13,3 +13,5 @@
 {"epoch": 12, "step": 923, "train": {"total": 0.0977427638433081}, "lr": 0.0004700199207634754, "wall_s": 340.14221811294556, "val_acc": 66.5, "test_acc": 56.125, "test_nfe": 34.0, "test_step_dec": 0.0, "test_steps_hist": {}}
 {"epoch": 13, "step": 994, "train": {"total": 0.08448279189302567}, "lr": 0.000463713744137593, "wall_s": 368.1489305496216, "val_acc": 62.0, "test_acc": 60.625, "test_nfe": 35.12, "test_step_dec": 0.0, "test_steps_hist": {}}
 {"epoch": 14, "step": 1065, "train": {"total": 0.076855128485683}, "lr": 0.0004568668161911501, "wall_s": 396.75175380706787, "val_acc": 61.0, "test_acc": 59.875, "test_nfe": 34.0, "test_step_dec": 0.0, "test_steps_hist": {}}
+{"epoch": 15, "step": 1136, "train": {"total": 0.06979360999473443}, "lr": 0.00044950014825528297, "wall_s": 424.4391396045685, "val_acc": 62.5, "test_acc": 61.0, "test_nfe": 34.0, "test_step_dec": 0.0, "test_steps_hist": {}}
+{"epoch": 16, "step": 1207, "train": {"total": 0.0651532307742758}, "lr": 0.00044163634659963265, "wall_s": 453.42524695396423, "val_acc": 58.0, "test_acc": 58.75, "test_nfe": 34.0, "test_step_dec": 0.0, "test_steps_hist": {}}

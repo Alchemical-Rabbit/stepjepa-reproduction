@@ -14,3 +14,5 @@
 [ep  12] loss=0.0977 val=66.50 test=56.12 (352s)
 [ep  13] loss=0.0845 val=62.00 test=60.62 (380s)
 [ep  14] loss=0.0769 val=61.00 test=59.88 (408s)
+[ep  15] loss=0.0698 val=62.50 test=61.00 (436s)
+[ep  16] loss=0.0652 val=58.00 test=58.75 (465s)
