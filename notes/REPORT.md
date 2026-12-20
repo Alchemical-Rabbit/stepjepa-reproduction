@@ -223,13 +223,7 @@ step verbatim, e.g.
 This is the paper's Sec. 4.1 observation made directly measurable — the chain is
 learned far more readily than the final decision.
 
-### 3.2 Adaptive halting works and costs the claimed number of forward passes
-
-The halting head learns the training depth: on ProntoQA the step histogram is
-`{4: 800}` — every test item halts at exactly the trained 4 hops — and measured
-`NFE ≈ 13` for `M=1`, consistent with `NFE = 1 + T̂·M + N_ans`.
-
-### 3.3 Step-decodability is real and is improved by removing JEPA
+### 3.4 Step-decodability is real and is improved by removing JEPA
 
 Predicted latents can be decoded back to step text, and the fidelity is measurable
 and rises with training. Consistently across our runs, **removing `L_JEPA` raises
@@ -348,6 +342,19 @@ headline number is **instance-dependent in a way the paper does not quantify**.
 
 Note that even depth 2 does not cross the 90 % grok threshold, so we do not
 observe the paper's sharp grokking transition at any depth tested.
+
+**The StepJEPA-vs-CoT ordering flips with depth.** With a matched corrected CoT
+baseline at depth 2 (`pq_cotfix_depth2_s0`, same seed, same verified generator):
+
+| depth | StepJEPA | Explicit CoT | winner |
+|---|---|---|---|
+| 2 | **81.62** | 76.75 | StepJEPA (+4.87) |
+| 4 | 57.62 ± 2.10 | **61.25** | CoT (+3.63) |
+
+So the paper's qualitative claim — latent step prediction beats explicit CoT —
+**does hold at depth 2** and reverses by depth 4. This is a sharper statement than
+"the claim does not reproduce": the advantage is real but depth-limited, and the
+paper reports it at a single unspecified depth.
 
 ### 5.1 Readout dropout must mask the prompt for *every* non-prompt query
 
