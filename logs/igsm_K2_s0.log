@@ -6,3 +6,7 @@
 [ep   4] loss=2.6162 val=6.50 test=7.00 (2265s)
 [ep   5] loss=1.6644 val=88.00 test=93.20 (2708s)
 [ep   6] loss=0.7431 val=95.50 test=95.20 (3136s)
+[ep   7] loss=0.2129 val=99.50 test=99.40 (3566s)
+[ep   8] loss=0.0551 val=99.50 test=99.60 (3994s)
+[ep   9] loss=0.0343 val=100.00 test=99.60 (4422s)
+{"run": "igsm_K2_s0", "method": "stepjepa", "seed": 0, "best_val": 100.0, "final_test": 99.6, "peak_test": 99.6, "params_non_emb": 18880896, "params_total": 43756033, "wall_s": 4422.507183074951}

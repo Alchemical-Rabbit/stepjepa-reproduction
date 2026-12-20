@@ -1,3 +1,6 @@
 [params] non-embedding=18.88M total=43.76M
 /data/repos/qwen4-research/stepjepa/.venv/lib/python3.13/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
   warn_once(FP_FUSION_DEFAULT_WARNING)
+[ep   0] loss=28.6956 val=3.00 test=3.60 (439s)
+[ep   1] loss=6.0113 val=4.50 test=3.20 (866s)
+[ep   2] loss=3.4341 val=1.50 test=1.80 (1287s)

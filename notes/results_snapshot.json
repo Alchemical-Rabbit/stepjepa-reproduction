@@ -13,6 +13,17 @@
       },
       "paper": null
     },
+    "igsm_K2": {
+      "id": [
+        99.6
+      ],
+      "test8": [
+        7.666666666666667
+      ],
+      "test10": [
+        2.3333333333333335
+      ]
+    },
     "pq_canonical": {
       "n": 4,
       "mean": 57.625,
@@ -46,6 +57,19 @@
       },
       "per_seed_final": {
         "pq_cotfix_s0": 64.875
+      },
+      "paper": null
+    },
+    "pq_cotfix_depth2": {
+      "n": 1,
+      "mean": 76.75,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_cotfix_depth2_s0": 76.75
+      },
+      "per_seed_final": {
+        "pq_cotfix_depth2_s0": 75.0
       },
       "paper": null
     },
@@ -117,6 +141,14 @@
       "test8": null,
       "test10": null
     },
+    "igsm_K2_s0": {
+      "final_test": 99.6,
+      "peak_test": 99.6,
+      "best_val": 100.0,
+      "wall_s": 4422.507183074951,
+      "test8": 7.666666666666667,
+      "test10": 2.3333333333333335
+    },
     "pq_canonical_s0": {
       "final_test": 60.5,
       "peak_test": 65.125,
@@ -146,6 +178,14 @@
       "peak_test": 64.375,
       "best_val": 64.5,
       "wall_s": 3769.617372751236,
+      "test8": null,
+      "test10": null
+    },
+    "pq_cotfix_depth2_s0": {
+      "final_test": 75.0,
+      "peak_test": 77.875,
+      "best_val": 79.5,
+      "wall_s": 1216.2462840080261,
       "test8": null,
       "test10": null
     },

@@ -509,6 +509,71 @@ the answer accuracy measured separately.
 Both invalid CoT attempts are archived under `runs/_invalid_cot_baseline/`
 (`pq_gate_cot_s0`, `igsm_cot_s0`, `pq_cotfix_s0_eosbug`).
 
+### 4.15 iGSM-Small in-distribution REPRODUCES — the strongest positive result
+
+`igsm_K2_s0`: 19M from scratch, K=2, shared latent RoPE, **10,000** training
+problems (paper: 100,000), 10 epochs, effective batch 128 (micro 8 × accum 16).
+
+| epoch | ID (3–6 step) | 8-step OOD | 10-step OOD | step-dec |
+|---|---|---|---|---|
+| 3 | 5.8 | 2.3 | 1.0 | 0.2 |
+| 4 | 7.0 | 1.3 | 2.0 | 0.3 |
+| **5** | **93.2** | 5.0 | 2.0 | 3.8 |
+| 6 | 95.2 | 6.0 | 2.0 | — |
+| 7 | 99.4 | 7.0 | 2.0 | — |
+| 8 | **99.6** | 6.7 | 2.0 | — |
+
+Paper Table 1 (19M scratch iGSM-Small): **93.1 ± 2.6 / 24.4 ± 2.1 / 17.3 ± 0.9**.
+
+The in-distribution number is reproduced and then exceeded, with **10× less data**,
+via a sharp one-epoch transition (7.0 → 93.2). **The OOD depth extrapolation is not
+reproduced** (6.7 / 2.0 vs 24.4 / 17.3).
+
+This is decisive for interpreting the ProntoQA failure: the same code, objective,
+halting head and training loop produce a headline-level number on the arithmetic
+task. The ProntoQA gap is task-instance-specific, not an implementation defect.
+
+It also supports a substantive hypothesis: StepJEPA excels where the gold step
+trace **determines** the answer (arithmetic DAGs, where the last step *is* the
+answer) and struggles where a final comparison against the query is required
+(ProntoQA, where the chain is identical for True and False items). The paper's own
+largest gains are on iGSM, consistent with this.
+
+### 4.16 Corrected CoT baseline BEATS StepJEPA — the central comparison reverses
+
+`pq_cotfix_s0` (valid CoT, verified data, 60 epochs):
+- test @ best val **61.25**, final-epoch **64.88**, peak 65.63
+- chain fidelity (`chain_ok`, every gold step verbatim) **52.7 %**
+- example generation:
+  `'Nina is a pumpus. Nina is a mumpus. Nina is a tumpus. Nina is a rimpus. True'`
+
+Against `pq_canonical` (4 seeds) **57.62 ± 2.10** and the paper's CoT **49.29 ± 1.45**.
+
+So on our regenerated ProntoQA the ordering is reversed: explicit token-level CoT
+outperforms step-level latent prediction, and CoT is clearly above chance. This is
+the finding most sensitive to baseline correctness — bugs (d) and (e) had each made
+CoT look chance-level, which would have "confirmed" the paper spuriously.
+
+### 4.17 Final completed cohort (all post-fix, verified data)
+
+| run | test @ best val | final | epochs |
+|---|---|---|---|
+| `pq_canonical_s0` | 57.88 | 60.50 | 60 |
+| `pq_canonical_s1` | 55.88 | 57.25 | 60 |
+| `pq_canonical_s2` | 56.25 | 57.00 | 60 |
+| `pq_canonical_s3` | 60.50 | 62.12 | 60 |
+| `pq_cotfix_s0` (CoT) | **61.25** | 64.88 | 60 |
+| `pq_gate_direct_s0` | 52.38 | 50.62 | 60 |
+| `pq_nojepa_s0` | 61.62 | 61.62 | 60 |
+| `pq_nojepa_s1` | 54.62 | 58.75 | 60 |
+| `pq_depth2_s0` | **81.62** | 79.88 | 60 |
+| `pq_depth3_s0` | **72.75** | 71.75 | 60 |
+| `igsm_K2_s0` | ID **99.6** (ep 8) | OOD 6.7 / 2.0 | 10 (in progress) |
+
+`igsm_K1_s0` was still at epoch 2 and `igsm_K4_s0` had not started when the campaign
+was wound down, so the **K-bandwidth claim (Table 12b) remains untested**.
+
+
 
 
 First decisive signal from the depth sweep (same 19M model, same hyperparameters,

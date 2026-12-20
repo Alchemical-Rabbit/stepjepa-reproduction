@@ -27,8 +27,8 @@ in §7 rather than being implied.
 
 | claim (paper) | our result | verdict |
 |---|---|---|
-| **19M scratch iGSM-Small in-distribution (3–6 step) = 93.1 %** | **93.2 %** (K=2, 10k train) | **reproduced, strikingly** |
-| iGSM-Small OOD 8-step / 10-step = 24.4 / 17.3 % | **5.0 / 2.0 %** | **not reproduced** |
+| **19M scratch iGSM-Small in-distribution (3–6 step) = 93.1 %** | **99.6 %** (K=2, 10k train, 10 ep) | **reproduced and exceeded** |
+| iGSM-Small OOD 8-step / 10-step = 24.4 / 17.3 % | **7.7 / 2.3 %** | **not reproduced** |
 | Direct Answer at chance (50.09 %) | **52.38 %** | **reproduced** |
 | Explicit CoT stays at chance (49.29 %) | **61.25 %** (val-sel), 64.88 % final | **not reproduced — CoT beats StepJEPA** |
 | Adaptive halting at trained depth; `NFE = 1+T̂M+N_ans` | halts at 4/4 hops, NFE ≈ 13 | **reproduced** |
@@ -158,6 +158,19 @@ loss **0.0004** with test accuracy **2.0 %**. Fixed by starting supervision at
 with the added step tokens). All CoT numbers measured before this fix are
 withdrawn; `runs/_invalid_cot_baseline/` holds them.
 
+**(e) Inter-step EOS truncated CoT generation to a single step.** After fixing (d),
+the CoT arm still scored **0.0 %** with training loss 0.107. Dumping generations
+showed only one step: `'Nina is a pumpus.'`. Every step *canvas* carries a trailing
+EOS (correct for the step decoder, which must learn to end a step), and the packed
+CoT body concatenated those canvases including their EOS. Greedy decoding stops at
+the first EOS, so it emitted step 1 and halted. Fixed by stripping the per-step EOS
+when packing, leaving one EOS after the answer (verified: exactly 1 EOS, full chain
+present).
+
+Together, (d) and (e) had made a *correct-looking* CoT baseline that was neither
+trained nor able to generate a chain. Both would have manufactured a spurious
+confirmation of the paper's "CoT stays at chance" claim.
+
 Also adopted from Appendix B: **checkpoints are validation-selected**, so the
 primary metric is test accuracy at the best-validation epoch.
 
@@ -173,11 +186,15 @@ primary metric is test accuracy at the best-validation epoch.
 | 3 | 5.8 | 2.3 | 1.0 |
 | 4 | 7.0 | 1.3 | 2.0 |
 | **5** | **93.2** | 5.0 | 2.0 |
+| 6 | 95.2 | 6.0 | 2.0 |
+| 7 | 99.4 | 7.0 | 2.0 |
+| 8 | 99.6 | 6.7 | 2.0 |
+| **9 (final)** | **99.6** | **7.7** | **2.3** |
 
-Paper Table 1, 19M scratch iGSM-Small: **93.1 ± 2.6** ID. Our **93.2 %** is a
-near-exact match, reached with **10× less training data**. The transition is sharp
-— 7.0 % → 93.2 % in a single epoch — a genuine grokking-like phase change on the
-arithmetic task.
+Paper Table 1, 19M scratch iGSM-Small: **93.1 ± 2.6** ID. Our run crosses that value
+at epoch 5 (**93.2 %**) and finishes at **99.6 %**, with **10× less training data**.
+The transition is sharp — 7.0 % → 93.2 % in a single epoch — a genuine grokking-like
+phase change on the arithmetic task.
 
 This is the strongest positive reproduction in this work, and it matters for
 interpretation: the implementation, the JEPA objective, the halting head and the
@@ -247,11 +264,13 @@ validation-selected checkpoints, n=800 test. Data verified by a reachability sol
 | run | test @ best val | paper |
 |---|---|---|
 | `pq_nojepa_s0` (λ_J=0, p_drop=0.50) | **61.63** | 51.46 ± 1.20 (0/3) |
+| `pq_nojepa_s1` | **54.63** | — |
+| **mean (2 seeds)** | **58.12 ± 4.95** | 51.46 ± 1.20 |
 
-Our ablation stays well above chance and is *slightly ahead* of full StepJEPA,
-rather than 47 points behind. So the paper's central causal magnitude — that
-`L_JEPA` is what separates solving the task from chance — is not reproduced in
-either direction at this scale on our regenerated task.
+Our ablation stays above chance (58.12 %) and is statistically indistinguishable
+from full StepJEPA (57.62 ± 2.10) — rather than 47 points behind. So the paper's
+central causal magnitude, that `L_JEPA` separates solving the task from chance, is
+not reproduced on our regenerated ProntoQA.
 
 ### 4.3 Explicit CoT does **not** stay at chance — it beats StepJEPA
 
@@ -276,17 +295,18 @@ broken and chance-level, which would have "confirmed" the paper spuriously.
 
 While in-distribution accuracy matches almost exactly (§3.1), the OOD splits do not:
 
-| split | ours (`igsm_K2_s0`, ep 5) | paper Table 1 (19M scratch) |
+| split | ours (`igsm_K2_s0`, final, 10 ep) | paper Table 1 (19M scratch) |
 |---|---|---|
-| 3–6 step (ID) | **93.2** | 93.1 ± 2.6 |
-| 8-step (OOD) | **5.0** | 24.4 ± 2.1 |
-| 10-step (OOD) | **2.0** | 17.3 ± 0.9 |
+| 3–6 step (ID) | **99.6** | 93.1 ± 2.6 |
+| 8-step (OOD) | **7.7** | 24.4 ± 2.1 |
+| 10-step (OOD) | **2.3** | 17.3 ± 0.9 |
 
-The model solves the trained depths but does not transfer to deeper graphs. The
-paper's depth-extrapolation claim — its second headline contribution — is therefore
-not reproduced here. Note our run used 10k rather than 100k training problems and
-was read at epoch 5 of 10; both are plausible contributors, and the run was still
-in progress at the time of writing.
+The model solves the trained depths essentially perfectly but does not transfer to
+deeper graphs. The paper's depth-extrapolation claim — its second headline
+contribution — is therefore not reproduced here. Our run used 10k rather than 100k
+training problems, which is a plausible contributor: depth extrapolation may need
+the larger, more varied training distribution even though in-distribution accuracy
+does not.
 
 ### 4.5 Why the ProntoQA failure is not a blanket implementation failure
 
@@ -422,12 +442,13 @@ after all. The hypothesis is recorded as rejected rather than quietly dropped.
   is decisive.
 
 **Not completed / not tested (stated explicitly so nothing is implied)**
-- **iGSM-Small K-bandwidth sweep (Table 12b).** Implemented, data verified (3800
-  problems, 0 arithmetic errors), and launched repeatedly, but every attempt either
-  OOM'd alongside other jobs or was too slow at the reduced micro-batch needed to
-  fit. Three attempts are archived under `runs/_oom_igsm/`. **The paper's
-  "widening K from 1 to 4 lifts 8-step accuracy 2.9×" claim is therefore untested
-  here.** This is the largest gap in the reproduction.
+- **iGSM K-bandwidth sweep (Table 12b).** K=2 completed and reproduces the paper's
+  in-distribution number (§3.1). K=1 and K=4 were launched to test the paper's
+  "widening K from 1 to 4 lifts 8-step accuracy 2.9×" claim; at the time of writing
+  K=1 was still training and K=4 had not started, so **the bandwidth claim itself
+  remains untested**. Three earlier OOM'd attempts are archived under
+  `runs/_oom_igsm/`. iGSM used 10k training problems (paper: 100k) and micro-batch 8
+  with 16-step accumulation to fit one GPU alongside other jobs.
 - **PCCoT (Jacobi)**: not implemented. CODI and SIM-CoT are implemented but their
   runs did not complete within the budget.
 - **`p_drop` inverted-U sweep**: only the `p_drop=1.0` arms were run, and both were
@@ -436,13 +457,15 @@ after all. The hypothesis is recorded as rejected rather than quietly dropped.
   and queued, not completed. H2 is therefore **untested**.
 - **Query-conditioned `s_0` intervention**: ran 40 epochs, did not stabilise, and did
   not rescue `p_drop=1.0`. Recorded as not supported within this budget (§5.5).
-- Seed counts: 4 canonical, 1 w/o-JEPA, 1 per text baseline, 1 per depth. The paper
-  uses 5 / 3 / 3. Conclusions are stated with these cohort sizes attached.
-- Latent probes (§5.3) were measured on a **pre-label-fix** checkpoint; they should be
+- Seed counts: 4 canonical, 2 w/o-JEPA, 1 corrected CoT, 1 Direct Answer, 1 per depth,
+  1 iGSM. The paper uses 5 / 3 / 3. Conclusions carry these cohort sizes.
+- Latent probes (§5.3) were measured on a **pre-label-fix** checkpoint and should be
   re-run on verified checkpoints before being relied on.
+- The 1B / 124M regimes, GSM8k, SVAMP, MultiArith, GSM-Hard, CommonsenseQA, ProsQA,
+  Mazes and CA1D were **not attempted**.
 
 **Process caveat**
-Three correctness bugs (§2) were found only after runs had produced plausible
+Five correctness bugs (§2) were found only after runs had produced plausible
 curves. All affected runs were archived, not deleted, and every number in §3–§5 is
 from the post-fix, verified-data cohort except where explicitly marked.
 
@@ -464,23 +487,41 @@ split. `scripts/runner.py` schedules queues with a GPU-memory and process-count 
 
 ## 9. Bottom line
 
-The paper's **negative** results reproduce cleanly: at 19M from scratch, neither
-explicit CoT nor direct answering solves regenerated ProntoQA, and the task passes
-the paper's own shortcut gate. The **positive** headline — 5/5 seeds grokking to
-98.62 % — does not reproduce under a faithful independent implementation with
-symbolically verified data (57.62 ± 2.10 %, 0/4 seeds), and the `w/o JEPA` collapse
-to chance does not reproduce either (61.62 %).
+**What reproduces.** The implementation is sound and produces a headline-level
+number where the task is answer-determining: on regenerated iGSM-Small, 19M from
+scratch reaches **99.6 %** in-distribution (3–6 steps) against the paper's
+93.1 ± 2.6 — with **10× less training data** — via a sharp one-epoch transition
+(7.0 % → 93.2 %). Direct Answer sits at chance (52.38 % vs 50.09 %), so the
+regenerated ProntoQA passes the paper's own shortcut gate. Adaptive halting hits
+the trained depth exactly, and latent steps decode back to text.
 
-The most useful positive contribution of this exercise is the **depth-scaling
-result**: with everything else held fixed, accuracy falls monotonically
-81.62 → 72.75 → 57.62 as deduction depth goes 2 → 3 → 4. StepJEPA genuinely can
+**What does not reproduce.** On regenerated ProntoQA, StepJEPA reaches
+**57.62 ± 2.10 %, 0/4 seeds grok** (paper: 98.62 ± 2.53, 5/5). The `w/o JEPA`
+ablation does not collapse to chance (58.12 ± 4.95 vs 51.46). iGSM depth
+extrapolation fails (6.7 / 2.0 vs 24.4 / 17.3). And — once the CoT baseline was
+corrected — **Explicit CoT reaches 61.25 % and beats StepJEPA**, reversing the
+paper's central comparison rather than merely weakening it.
+
+**The most useful positive contribution** is the depth-scaling result: with
+everything else fixed, ProntoQA accuracy falls monotonically
+**81.62 → 72.75 → 57.62** as deduction depth goes 2 → 3 → 4. StepJEPA genuinely can
 learn compositional deduction from scratch at 19M; the 98.62 % figure is
 instance-dependent in a way the paper does not quantify, because it never states
-its ProntoQA depth.
+its ProntoQA depth. Combined with the iGSM success, the pattern is consistent:
+StepJEPA excels where the gold step trace *determines* the answer (arithmetic) and
+struggles where a final comparison against the query is required (ProntoQA).
 
-The most useful caution is methodological: a 50.9 % label-error rate and a
-dropout bypass each produced convincing learning curves and each would have
-supported a confident, wrong conclusion. Symbolic data verification and mask-level
-unit tests — not loss curves — are what exposed them.
+**The most useful caution is methodological.** Five separate correctness bugs each
+produced convincing learning curves, and two of them would have manufactured
+spurious *confirmations* of the paper:
+- a 50.9 % label-error rate capped every method near chance, mimicking "all
+  baselines fail";
+- an unsupervised-step CoT baseline and an inter-step-EOS truncation made CoT look
+  broken, mimicking "CoT stays at chance".
+
+Only symbolic data verification, mask-level unit tests, and cross-checking training
+loss against generation accuracy exposed them. Loss curves alone would have
+supported a confident and entirely wrong report in either direction.
+
 
 
