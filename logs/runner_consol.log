@@ -1,0 +1,7 @@
+[start] pq_gate_cot_s0 :: train.seed=0 method=cot
+[start] pq_gate_direct_s0 :: train.seed=0 method=direct
+[start] pq_depth2_s0 :: train.seed=0 data.depth=2
+[done]  pq_gate_direct_s0
+[start] pq_depth3_s0 :: train.seed=0 data.depth=3
+[done]  pq_gate_cot_s0
+[start] pq_canonical_s3 :: train.seed=3

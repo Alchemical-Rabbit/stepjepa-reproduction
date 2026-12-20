@@ -1,0 +1,23 @@
+{
+  "run": "_chk_direct",
+  "method": "direct",
+  "seed": 0,
+  "best_val": 3.0,
+  "final_test": 2.0,
+  "peak_test": 2.0,
+  "history": [
+    {
+      "epoch": 0,
+      "val": 3.0,
+      "test": 2.0
+    },
+    {
+      "epoch": 1,
+      "val": 3.0,
+      "test": 2.0
+    }
+  ],
+  "params_non_emb": 18880896,
+  "params_total": 44542081,
+  "wall_s": 9.518192291259766
+}

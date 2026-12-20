@@ -1,0 +1,12 @@
+{
+  "run": "runs/pq_canonical_s0",
+  "ckpt": "best.pt",
+  "epoch": 45,
+  "n": 400,
+  "probe_gold_latent_train": 100.0,
+  "probe_gold_latent_test": 52.5,
+  "probe_pred_latent_train": 100.0,
+  "probe_pred_latent_test": 53.5,
+  "readout_acc_prompt_hidden": 55.75,
+  "n_matched_pairs": 0
+}

@@ -1,0 +1,2 @@
+{"epoch": 0, "step": 71, "train": {"total": 4.346680706274425}, "lr": 0.00015384615384615385, "wall_s": 5.730325698852539, "val_acc": 0.0, "test_acc": 0.0, "test_nfe": 1.0, "test_step_dec": 0.0, "test_steps_hist": {}}
+{"epoch": 1, "step": 142, "train": {"total": 0.488035575506535}, "lr": 0.0003055555555555556, "wall_s": 11.30510139465332, "val_acc": 3.0, "test_acc": 2.0, "test_nfe": 2.0, "test_step_dec": 0.0, "test_steps_hist": {}}

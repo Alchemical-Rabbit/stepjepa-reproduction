@@ -1,0 +1,17 @@
+[params] non-embedding=18.88M total=44.54M
+[ep   0] loss=6.6304 val=nan test=nan (56s)
+[ep   1] loss=2.7299 val=nan test=nan (112s)
+[ep   2] loss=0.8866 val=52.00 test=42.50 (169s)
+[ep   3] loss=0.3817 val=nan test=nan (225s)
+[ep   4] loss=0.3649 val=nan test=nan (279s)
+[ep   5] loss=0.3616 val=53.00 test=47.50 (336s)
+[ep   6] loss=0.3541 val=nan test=nan (391s)
+[ep   7] loss=0.3684 val=nan test=nan (447s)
+[ep   8] loss=0.3737 val=52.00 test=42.50 (504s)
+[ep   9] loss=0.3561 val=nan test=nan (560s)
+[ep  10] loss=0.3452 val=nan test=nan (616s)
+[ep  11] loss=0.3352 val=58.00 test=55.00 (673s)
+[ep  12] loss=0.3228 val=nan test=nan (730s)
+[ep  13] loss=0.3103 val=nan test=nan (787s)
+[ep  14] loss=0.2913 val=57.00 test=54.00 (844s)
+{"run": "cpu_direct_probe", "method": "direct", "seed": 0, "best_val": 58.0, "final_test": 54.0, "peak_test": 55.0, "params_non_emb": 18880896, "params_total": 44542465, "wall_s": 843.7968864440918}

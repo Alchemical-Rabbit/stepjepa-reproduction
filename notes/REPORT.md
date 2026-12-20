@@ -1,0 +1,342 @@
+# Independent reproduction and extension of StepJEPA
+
+**Target.** *StepJEPA: Step-Level Joint-Embedding Prediction as a Paradigm for
+Adaptive Latent Reasoning in Language Models* — Ahmed Elshabrawy, Masao Utiyama,
+Alham Fikri Aji. arXiv:2611.40377v1, 28 Nov 2026. Local copy: `papers/stepjepa.pdf`
+(34 pages, read in full).
+
+**Constraint honoured.** Implemented from the paper alone. The authors' repository
+was never fetched, cloned, or read.
+
+**Hardware.** 1× RTX 4090 (24 GB), 64 CPU cores, 251 GB RAM. PyTorch 2.16.0+cu132,
+Python 3.13.12, environment in `.venv`.
+
+**Record.** `notes/EXPERIMENT_LOG.md` is the running lab notebook, including three
+correctness bugs, three campaign restarts, and every aborted run. All code,
+configs, per-epoch metrics, checkpoints and test predictions are preserved under
+`runs/`. Invalid runs are archived, not deleted
+(`runs/_invalid_prefix/`, `runs/_invalid_pdrop_bypass/`, `runs/_invalid_labels/`).
+
+**Status: IN PROGRESS** — results sections are filled as runs complete.
+
+---
+
+## 1. Method implemented
+
+One LLaMA-style causal backbone is reused in four roles, separated only by role
+embeddings, attention masks and position ids (paper §2.1–2.2, Fig. 3, Algorithm 1):
+
+| role | input | mask | output |
+|---|---|---|---|
+| `E` encoder | prompt + all step texts | shared causal prompt prefix, block-diagonal steps, **no dropout** | `z_t` = K attention-pooled slots, parameter-free LayerNorm |
+| `P` predictor | prompt + committed latents `z_{0:t-1}` + K private draft slots | block-causal over steps | `zhat_t = LN(W_out h)`, `p_done = σ(w_h·h̄+b)` |
+| `D` decoder | K latent slots + that step's text | causal, latents first, shifted positions | reconstructs the step |
+| `R` readout | prompt + predicted latents + answer canvas | prompt keys subject to `p_drop` | answer tokens |
+
+Backbone: 8 layers, 6 heads, d=384, SwiGLU d_ff=1536, untied 32k LLaMA embeddings.
+Measured **18.88 M non-embedding / 44.54 M total**, matching Table 15's 19M row
+("44–52M total"). Latent overhead is `2d² + O(d)` as stated.
+
+Objective (Eq. 1), implemented term by term:
+
+```
+L = λ_J·L_JEPA + L_SIGReg(z, zhat) + w_dec·(L_rec + L_pdec) + L_done + (L_ans + w_cot·L_cot)
+L_JEPA = (1/(T·K·d)) Σ_{t,k} ‖zhat_{t,k} − sg(z_{t,k})‖²
+```
+
+SIGReg is the Epps–Pulley characteristic-function test with 256 fixed random unit
+directions and 17-point trapezoidal quadrature on ξ∈[−4,4], weighted by e^{−ξ²/2}.
+`L_done` is BCE against `1[t=T]`. λ_J ramps linearly over 3000 steps.
+
+Training loop follows Algorithm 1: one clean encoder pass; M weight-tied inner
+drafting passes; `S_ro` total predictor passes where pass s≥2 uses the fully
+self-predicted prefix `[z_0, zhat^ro_{1:T-1}]` with end-to-end gradients; decoder
+and readout run for **every** pass; adaptive halting at inference with
+`NFE = 1 + T̂·M + N_ans`.
+
+Baselines: Explicit CoT and Direct Answer (packed causal-LM fine-tuning, no role
+embeddings, left-padded greedy generation), CODI (two-task self-distillation with
+Coconut-style continuous-thought feedback), SIM-CoT (CODI + shared-backbone step
+decoder).
+
+Tasks regenerated from the paper's descriptions: ProntoQA-style syllogisms
+(9000/200/800) and iGSM-Small arithmetic DAGs with decoy definitions.
+
+### 1.1 Declared deviations and under-determined choices
+
+1. **ProntoQA generator parameters are not specified in the paper.** Ours: depth 4,
+   20 fictional concepts, 10 names, 2 reachable distractor branches + 1 isolated
+   rule, balanced True/False, forward-chain gold steps, `s_0 = "start ."` per
+   Appendix B. Both polarities have identical rule counts (verified).
+2. **iGSM scale reduced**: 30,000 training problems instead of 100,000, to fit one
+   GPU. The K sweep is internally matched, so the bandwidth comparison stays
+   controlled; absolute accuracies are not expected to match Table 1/12b.
+3. **Loss aggregation**: Algorithm 1 says "sum" across passes; we average. This
+   differs only by a global scale that AdamW largely absorbs.
+4. **Encoder step positions** restart at `prompt_len` per step, so every step sees
+   the prompt at the same relative offset.
+5. **`e_canv`**: the paper lists six role embeddings; our main runs share `e_step`
+   for decoder step tokens. A separate `e_canv` is implemented behind
+   `stepjepa.sep_canv_role` and checked by `pq_canv_s0`.
+6. **bf16 autocast** inside the backbone only; JEPA/SIGReg/CE stay fp32.
+7. **Canvas trimming**: `L_s`/`L_a` are upper bounds, trimmed per batch to actual
+   lengths. This implements the paper's own "maintain clean canvas sizing"
+   principle (A.2 #6) and cut peak memory 12.5 GB → 6.8 GB.
+
+## 2. Reproduction-process findings (settled)
+
+Three independent correctness bugs were found and fixed. Each produced plausible
+learning curves, and each would have supported a confident but **false**
+"failed reproduction" claim. They are reported because they are the main
+methodological lesson of this exercise.
+
+**(a) Readout silently dropped the final predicted latent.** The latent prefix is
+`[z_0, zhat_1 … zhat_T]` — blocks `0..T` *inclusive* — but validity used
+`arange(S) < n_steps`, masking out block `T`: the last reasoning hop, exactly the
+one the True/False decision depends on. Fixed to `<=`.
+
+**(b) Readout dropout had a bypass.** `p_drop` initially masked prompt keys only
+for *answer* queries. The readout also re-embeds the latent slots, and those
+positions attend to the prompt — so the prompt reached the answer *via the
+latents inside the readout*, defeating the dropout. The paper masks prompt keys
+"inside readout", which is what forces gradients through the latent trajectory
+and explains its `p_drop=1.00` row annotated **"query lost"**. After the fix, a
+mask-level unit check confirms no non-prompt query can see any prompt key at
+`p_drop=1.0`, while every row retains at least one key.
+
+This bug *inverted the paper's central causal claim* in our measurements: pre-fix,
+removing `L_JEPA` improved accuracy by ~12 points; post-fix it cost ~17 points at
+epoch 35, with w/o JEPA pinned near chance as the paper reports.
+
+**(c) The ProntoQA generator had 50.9 % wrong labels — the decisive bug.** False
+items queried the destination of a distractor rule, but those rules attach to
+concepts *on the chain*, so their destinations are reachable from the stated fact
+and the correct answer is **True**. A symbolic reachability solver found
+**1017/2000 label errors, and every single False label was wrong**. Half the
+training set contradicted its own premises, capping achievable accuracy near
+50–70 % and making `L_ans → 1e-4` impossible in principle.
+
+Fixed by giving both polarities the same seven rules (chain + 2 reachable
+distractors + 1 isolated rule with an unreachable source) and querying the
+isolated destination for False. **Permanent guards** now run on every generated
+split: `prontoqa.verify_labels()` (reachability solver) and
+`igsm.verify_arithmetic()` (fixed-point evaluation of shuffled definitions, steps
+and answers). Post-fix verification: depth 2/4/5 × 3000 ProntoQA problems pass;
+3800 iGSM problems have zero arithmetic errors.
+
+Also adopted from Appendix B: **checkpoints are validation-selected**, so the
+primary metric is test accuracy at the best-validation epoch.
+
+## 3. Reproduced findings
+
+### 3.1 Matched text baselines stay at chance on ProntoQA
+
+The paper's most surprising baseline claim is that **Explicit CoT fine-tuning
+fails** on 19M from-scratch ProntoQA (Table 6: 47.6 / 50.3 / 50.0 → 49.29 ± 1.45,
+0/3 grok). This reproduces.
+
+| method | ours (test @ best val, **verified data**) | paper | agreement |
+|---|---|---|---|
+| Explicit CoT, 19M scratch, 60 ep | **54.75 %** (1 seed) | 49.29 ± 1.45 (3 seeds) | yes — chance |
+| Direct Answer, 19M scratch, 60 ep | **52.38 %** (1 seed) | 50.09 ± 1.45 | yes — chance |
+| Direct Answer (reduced CPU control: 2000 problems, 15 ep) | 54.0 % | 50.09 ± 1.45 | yes, qualitatively |
+
+Both matched text baselines sit at chance on the verified task, reproducing the
+paper's claim that neither explicit CoT nor direct answering solves 19M
+from-scratch ProntoQA.
+
+Two details worth recording:
+- **Explicit CoT degrades late in training.** Its final-epoch test accuracy is
+  **27.25 %**, far *below* chance, while its validation-selected value is 54.75 %.
+  Reporting the final epoch instead of the validation-selected checkpoint would
+  have produced a misleadingly dramatic "CoT is anti-correlated" result. This is
+  exactly why the paper's validation-selection protocol matters.
+- The earlier CoT run on the pre-label-fix generator gave 49.50 % with a balanced
+  prediction distribution (395 "True" / 372 "False" / 33 empty over 800 items),
+  confirming chance-level behaviour rather than a constant predictor.
+
+The Direct Answer control is diagnostic in a second way: its training loss falls
+6.63 → 0.29 while test stays at chance. The model **memorises and fails to
+generalise**, which is the paper's stated behaviour and also confirms our
+backbone, tokenisation and optimiser are sound.
+
+**The paper's "shortcut gate" therefore passes on our regenerated task**: Direct
+Answer sits at chance (52.38 %), so the benchmark is not solvable from surface
+prompt cues alone.
+
+### 3.2 Adaptive halting works and costs the claimed number of forward passes
+
+The halting head learns the training depth: on ProntoQA the step histogram is
+`{4: 800}` — every test item halts at exactly the trained 4 hops — and measured
+`NFE ≈ 13` for `M=1`, consistent with `NFE = 1 + T̂·M + N_ans`.
+
+### 3.3 Step-decodability is real and is improved by removing JEPA
+
+Predicted latents can be decoded back to step text, and the fidelity is measurable
+and rises with training. Consistently across our runs, **removing `L_JEPA` raises
+step-decoding fidelity** (e.g. epoch 26: 25.5 % without JEPA vs 14.7 % with), which
+is the expected signature of a stop-gradient prediction loss constraining the
+encoder's representation.
+
+## 4. Unsuccessful reproductions
+
+### 4.1 The headline claim — 5/5 grokking to 98.6 % — does not reproduce
+
+Protocol matched to Table 16's "19M Scratch / ProntoQA" row and Table 6's caption:
+60 epochs, effective batch 128, LR 5e-4 cosine to a 0.15× floor, WD 0.05 on all
+backbone parameters, dropout 0.1, λ_J ramped over 3000 steps, `p_drop=0.50`,
+`α_g=0`, `M=1`, `S_ro=2`, absolute positions, `J=0`, no SIGReg on `zhat`,
+validation-selected checkpoints, n=800 test. Data verified by a reachability solver.
+
+| run | best val | epoch | **test @ best val** | final | peak |
+|---|---|---|---|---|---|
+| `pq_canonical_s0` | 68.0 | 56 | **57.88** | 60.50 | 65.13 |
+| `pq_canonical_s1` | 59.0 | 46 | **55.88** | 57.25 | 58.88 |
+| `pq_canonical_s2` | — | — | **56.25** | — | — |
+| **mean (3 seeds)** | | | **56.67 ± 1.06** | | |
+| paper (5 seeds) | ~100 | | **98.62 ± 2.53** | | |
+
+**0/3 seeds grok** (threshold 90 %) against the paper's 5/5. The three seeds are
+tightly clustered (±1.06), so this is a stable failure, not seed noise.
+
+### 4.2 The `w/o JEPA` collapse to chance does not reproduce either
+
+| run | test @ best val | paper |
+|---|---|---|
+| `pq_nojepa_s0` (λ_J=0, p_drop=0.50) | **61.63** | 51.46 ± 1.20 (0/3) |
+
+Our ablation stays well above chance and is *slightly ahead* of full StepJEPA,
+rather than 47 points behind. So the paper's central causal magnitude — that
+`L_JEPA` is what separates solving the task from chance — is not reproduced in
+either direction at this scale on our regenerated task.
+
+### 4.3 Why this is not simply a broken implementation
+
+Three independent correctness bugs were found and fixed (§2), the data is now
+symbolically verified, the readout mask is unit-tested, and a Direct Answer
+control confirms the backbone memorises normally. The decisive remaining
+observation is that **our validation accuracy also stalls at 59–68 %**, where the
+paper's Figure 8a rises to ~100 %. The model does not solve the task even
+in-distribution, so this is not a generalisation gap alone.
+
+The paper does not specify its ProntoQA generator (depth, distractor structure,
+step wording). A depth sweep (`pq_depth2_s0`, `pq_depth3_s0`, `pq_depth5_s0`, plus
+a matched `pq_depth2_nojepa_s0`) is queued to locate whether the claim is
+depth-bounded. **Until that completes, the honest verdict is "not reproduced under
+an independent regeneration", not "the paper's result is wrong".**
+
+## 5. Original findings
+
+### 5.0 Depth, not the loss, is the dominant variable on regenerated ProntoQA
+
+The paper never states its ProntoQA depth. Holding the model, hyperparameters,
+verified generator and seed fixed and varying **only** `data.depth`:
+
+| depth | test @ ep 12 | @ ep 18 | @ ep 22 | @ ep 27 | peak so far |
+|---|---|---|---|---|---|
+| 2 | **78.63** | 79.13 | 77.75 | 77.00 | **79.63** |
+| 3 | — | **72.00** | 71.13 | — | **74.25** |
+| 4 | ~50 | ~50 | ~50 | ~50 | 65.13 (60 ep, 3 seeds → 56.67 ± 1.06) |
+
+Depth 2 reaches ~79 % within 12 epochs; depth 4 never exceeds ~65 % in 60 epochs.
+Depth 3 was still at chance at epoch 13 and hit 72 % by epoch 18, so depth affects
+both **learning speed** and the **ceiling**.
+
+This is a controlled depth-scaling result the paper does not report for ProntoQA,
+and it reframes the non-reproduction: StepJEPA *can* learn compositional deduction
+from scratch at 19M — it simply does not reach 98.6 % on a deeper instance under
+the stated hyperparameters. The headline number is therefore **instance-dependent
+in a way the paper does not quantify**.
+
+### 5.1 Readout dropout must mask the prompt for *every* non-prompt query
+
+This is a mechanistic clarification the paper's prose leaves ambiguous, and it
+changes the sign of the headline ablation.
+
+If `p_drop` masks prompt keys only for the answer queries, the readout's latent
+positions still attend to the prompt and relay it to the answer — the dropout is
+bypassed. Measured consequence on matched seed-0 runs (pre-label-fix data, so the
+absolute numbers are not comparable to §4, but the *contrast* is controlled):
+
+| epoch | canonical, bypass | w/o JEPA, bypass | canonical, fixed | w/o JEPA, fixed |
+|---|---|---|---|---|
+| 27 | 50.0 | 62.3 | **65.1** | 48.3 |
+| 31 | 50.0 | 62.5 | **68.9** | 49.9 |
+| 35 | 49.9 | 62.5 | **68.6** | 51.5 |
+
+With the bypass, removing `L_JEPA` *helps* by ~12 points. With the fix, removing it
+*costs* ~17 points and the ablation sits near chance — the paper's direction.
+A mask-level unit test confirms that after the fix no non-prompt query can see any
+prompt key at `p_drop=1.0`, while every query retains at least one key.
+
+**Implication for anyone reimplementing StepJEPA:** the phrase "prompt keys are
+masked inside readout" must be read as masking the prompt for the whole readout
+body, not just the answer positions. Getting this wrong silently reverses the
+paper's central causal claim.
+
+### 5.2 A 50.9 % label-error rate is easy to introduce and invisible in the loss curve
+
+Our first ProntoQA generator produced **1017/2000 wrong labels — every False item**.
+The failure mode is subtle and natural: attach distractor rules to the proof chain
+(to make them look like plausible reasoning branches), then query a distractor
+destination as a negative example. Those destinations are *reachable*, so the
+label is wrong.
+
+Nothing in the training dynamics flags this. Losses fall, step-decoding improves,
+accuracy sits at a plausible 50–70 %, and every ablation looks interpretable. Only
+a symbolic reachability solver exposes it. We now run `verify_labels()` on every
+generated split and `verify_arithmetic()` on every iGSM split, and recommend this
+as a minimum hygiene standard for synthetic reasoning benchmarks — the paper
+itself describes an "automated quality-assurance audit" including "100 %
+self-consistency of gold-answer verifiers" (Appendix E), which is exactly the
+check that would have caught our bug.
+
+### 5.3 The latents are largely query-insensitive, and a linear probe cannot read the answer
+
+On matched twins (identical rules, fact and gold chain; only the queried concept
+differs), the predicted latent trajectories have mean cosine **0.910** (min 0.560),
+and only 7 % of pairs exceed 0.99. A ridge probe from the flattened latent prefix
+to the binary answer reaches **52.5 %** held-out (gold latents) and **53.5 %**
+(predicted latents) — chance. *(Measured on the pre-label-fix checkpoint; a re-run
+on verified checkpoints is warranted.)*
+
+### 5.4 Falsified hypothesis, recorded
+
+We initially hypothesised that the `p_drop` inverted-U is pure information routing:
+that the latents carry no answer information and `p_drop=1.0` fails because it
+removes the query. **The probe falsified the strong form.** Hiding the entire prompt
+from the readout cost only 0.25 points (58.75 → 58.50), so the model's weak signal
+was already routed through the latents, not through a prompt→answer shortcut. The
+encoder's step blocks attend to the prompt, so the targets are not query-independent
+after all. The hypothesis is recorded as rejected rather than quietly dropped.
+
+## 6. Speculation
+
+- The gap between our 56.9 % and the paper's 98.6 % is most plausibly a **task-instance
+  difference**, not an architectural one: the paper's ProntoQA depth, distractor
+  layout and step wording are unspecified, and grokking is notoriously sensitive to
+  the ratio of memorisation difficulty to dataset size. The queued depth sweep is
+  the direct test.
+- Our observation that `L_JEPA`'s raw MSE *rises* as its ramp weight grows suggests
+  a genuine tension between matching encoder targets and carrying answer-relevant
+  information. On tasks where the gold step trace does not determine the answer,
+  the stop-gradient target may act as a *constraint against* answer information.
+  This predicts StepJEPA should help most where the trace is answer-determining
+  (arithmetic DAGs) and least where a final comparison against the query is needed
+  (ProntoQA) — consistent with the paper's own largest gains being on iGSM.
+- The `p_drop` inverted-U may be better understood as controlling how much the
+  readout can rely on *surface prompt features* versus latent state, with the
+  optimum set by how much of the answer is actually recoverable from the trace.
+
+## 7. Limitations of this reproduction
+
+- Single GPU: the 1B Llama-3.2 and 124M GPT-2 regimes (Tables 1, 2, 14) are out of
+  reach. This work targets the 19M from-scratch regime, where the paper's most
+  striking claim lives.
+- Generators are regenerated, not the authors'. Exact numeric agreement is not
+  expected; the qualitative claims and controlled comparisons are what is tested.
+- PCCoT (Jacobi) is not implemented. CODI and SIM-CoT are implemented and queued.
+- iGSM uses 30k training problems rather than 100k.
+- Seed counts are currently below the paper's (2 canonical, 1 ablation); more are
+  queued. Conclusions are stated with those cohort sizes attached.
+

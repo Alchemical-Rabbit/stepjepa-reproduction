@@ -1,0 +1,142 @@
+[params] non-embedding=18.88M total=44.54M
+[W1220 05:23:53.363336321 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   0] loss=19.0526 val=45.00 test=52.25 (67s)
+[W1220 05:23:56.792982722 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19857408, total: 25250627584).
+[W1220 05:25:00.133151922 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   1] loss=4.1067 val=45.00 test=52.25 (135s)
+[W1220 05:25:04.353454897 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:26:06.299230871 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   2] loss=2.0315 val=45.00 test=52.25 (201s)
+[W1220 05:26:10.541896450 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19857408, total: 25250627584).
+[W1220 05:27:16.606143285 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   3] loss=2.0184 val=55.00 test=47.75 (271s)
+[W1220 05:27:19.994872635 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:28:22.921635532 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   4] loss=1.6799 val=55.00 test=47.75 (337s)
+[W1220 05:28:25.153363085 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:29:28.307842817 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   5] loss=1.6037 val=45.00 test=52.25 (403s)
+[W1220 05:29:32.651535911 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:30:36.363143534 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   6] loss=1.6084 val=48.00 test=47.00 (470s)
+[W1220 05:30:39.723864161 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:31:42.579262686 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   7] loss=1.4954 val=55.00 test=47.75 (537s)
+[W1220 05:31:45.964455780 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19857408, total: 25250627584).
+[W1220 05:32:48.850498344 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   8] loss=1.3559 val=56.00 test=47.12 (603s)
+[W1220 05:32:52.397246251 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:33:54.253117208 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep   9] loss=1.2571 val=56.50 test=48.75 (669s)
+[W1220 05:33:58.862156179 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 05:35:01.675538195 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  10] loss=1.2040 val=45.00 test=52.25 (736s)
+[W1220 05:35:04.980859121 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:36:07.591517023 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  11] loss=1.1436 val=50.00 test=50.38 (802s)
+[W1220 05:36:10.005256381 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 05:37:13.694062216 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  12] loss=1.0511 val=46.00 test=52.00 (868s)
+[W1220 05:37:16.037997089 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:38:19.887472317 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  13] loss=1.0461 val=45.00 test=52.25 (934s)
+[W1220 05:38:22.258758777 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:39:25.019447695 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  14] loss=1.0564 val=45.00 test=52.25 (1000s)
+[W1220 05:39:29.588516842 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:40:31.268996201 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  15] loss=1.0391 val=55.00 test=47.75 (1066s)
+[W1220 05:40:35.538415650 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 05:41:37.318276524 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  16] loss=0.9594 val=55.00 test=47.75 (1132s)
+[W1220 05:41:41.669595042 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 9371648, total: 25250627584).
+[W1220 05:42:44.465147788 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  17] loss=0.9732 val=46.50 test=52.00 (1198s)
+[W1220 05:42:47.805482052 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:43:50.565170490 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  18] loss=0.8901 val=55.00 test=47.75 (1264s)
+[W1220 05:43:53.893959525 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3080192, total: 25250627584).
+[W1220 05:44:56.673684938 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  19] loss=0.9101 val=45.00 test=52.25 (1331s)
+[W1220 05:44:59.978239617 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:46:02.439354794 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  20] loss=0.8631 val=45.00 test=52.88 (1396s)
+[W1220 05:46:05.793677763 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:47:08.650559467 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  21] loss=0.8823 val=54.50 test=49.00 (1463s)
+[W1220 05:47:11.968665349 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 05:48:14.677991633 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  22] loss=0.9006 val=44.50 test=52.38 (1529s)
+[W1220 05:48:17.988938333 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:49:20.529735985 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  23] loss=0.9122 val=55.00 test=47.75 (1595s)
+[W1220 05:49:23.981571192 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:50:26.704204186 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  24] loss=0.8964 val=55.00 test=47.75 (1661s)
+[W1220 05:50:29.042840231 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 05:51:32.701825756 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  25] loss=0.9048 val=55.00 test=47.75 (1727s)
+[W1220 05:51:35.096018715 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:52:38.893621082 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  26] loss=0.9600 val=48.00 test=53.50 (1793s)
+[W1220 05:52:41.273525314 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:53:44.006739897 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  27] loss=0.9236 val=54.50 test=47.62 (1859s)
+[W1220 05:53:48.399313134 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:54:50.161079813 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  28] loss=0.9336 val=50.00 test=49.62 (1925s)
+[W1220 05:54:54.531768493 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 13565952, total: 25250627584).
+[W1220 05:55:56.280755855 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  29] loss=0.9393 val=55.00 test=47.75 (1991s)
+[W1220 05:56:00.654858760 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 05:57:03.387502193 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  30] loss=0.9539 val=52.50 test=50.62 (2057s)
+[W1220 05:57:06.730932391 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 05:58:09.586960882 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  31] loss=0.9625 val=51.50 test=50.25 (2124s)
+[W1220 05:58:12.954383643 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 25250627584).
+[W1220 05:59:15.742012668 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  32] loss=0.9765 val=55.00 test=47.62 (2190s)
+[W1220 05:59:18.055791458 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 06:00:21.815299408 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  33] loss=0.9831 val=50.50 test=52.12 (2256s)
+[W1220 06:00:24.128312492 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 06:01:27.769731634 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  34] loss=1.0019 val=45.50 test=51.75 (2322s)
+[W1220 06:01:30.165148857 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 06:02:33.858151938 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  35] loss=1.0077 val=50.00 test=51.25 (2388s)
+[W1220 06:02:36.227529208 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19857408, total: 25250627584).
+[W1220 06:03:39.087235972 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  36] loss=1.0177 val=55.00 test=47.75 (2454s)
+[W1220 06:03:43.470672020 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 7274496, total: 25250627584).
+[W1220 06:04:45.314302399 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  37] loss=1.0309 val=52.50 test=52.12 (2520s)
+[W1220 06:04:49.665713376 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 19857408, total: 25250627584).
+[W1220 06:05:52.464312783 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  38] loss=1.0406 val=51.00 test=49.50 (2586s)
+[W1220 06:05:55.766921820 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 21954560, total: 25250627584).
+[W1220 06:06:58.474846109 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 2097152 bytes (free: 3080192, total: 25250627584).
+[ep  39] loss=1.0437 val=54.50 test=48.38 (2652s)
+[W1220 06:07:01.819634735 CUDACachingAllocator.cpp:643] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3080192, total: 25250627584).
+[ep  40] loss=1.0587 val=53.00 test=49.62 (2709s)
+[ep  41] loss=1.0637 val=52.00 test=50.25 (2736s)
+[ep  42] loss=1.0613 val=56.00 test=48.38 (2781s)
+[ep  43] loss=1.0570 val=56.00 test=46.75 (2833s)
+[ep  44] loss=1.0485 val=53.50 test=51.88 (2882s)
+[ep  45] loss=1.0335 val=59.50 test=46.50 (2931s)
+[ep  46] loss=1.0297 val=54.50 test=50.25 (2982s)
+[ep  47] loss=1.0118 val=59.00 test=50.38 (3036s)
+[ep  48] loss=0.9984 val=58.00 test=53.00 (3089s)
+[ep  49] loss=0.9819 val=59.50 test=55.50 (3138s)
+[ep  50] loss=0.9685 val=56.50 test=51.38 (3189s)
+[ep  51] loss=0.9459 val=57.00 test=52.25 (3239s)
+[ep  52] loss=0.9292 val=53.50 test=53.62 (3289s)
+[ep  53] loss=0.9003 val=59.00 test=53.50 (3344s)
+[ep  54] loss=0.8757 val=61.00 test=53.88 (3399s)
+[ep  55] loss=0.8567 val=64.00 test=56.25 (3449s)
+[ep  56] loss=0.8354 val=60.00 test=56.75 (3500s)
+[ep  57] loss=0.8040 val=57.00 test=55.25 (3549s)
+[ep  58] loss=0.7840 val=62.00 test=56.38 (3597s)
+[ep  59] loss=0.7603 val=61.00 test=57.00 (3649s)
+{"run": "pq_canonical_s2", "method": "stepjepa", "seed": 2, "best_val": 64.0, "final_test": 57.0, "peak_test": 57.0, "params_non_emb": 18880896, "params_total": 44542465, "wall_s": 3649.0624508857727}

@@ -1,0 +1,118 @@
+{
+  "groups": {
+    "cpu_direct_probe": {
+      "n": 1,
+      "mean": 55.0,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "cpu_direct_probe": 55.0
+      },
+      "per_seed_final": {
+        "cpu_direct_probe": 54.0
+      },
+      "paper": null
+    },
+    "pq_canonical": {
+      "n": 3,
+      "mean": 56.666666666666664,
+      "std": 1.0631125685144227,
+      "grok": "0/3",
+      "per_seed_val_selected": {
+        "pq_canonical_s0": 57.875,
+        "pq_canonical_s1": 55.875,
+        "pq_canonical_s2": 56.25
+      },
+      "per_seed_final": {
+        "pq_canonical_s0": 60.5,
+        "pq_canonical_s1": 57.25,
+        "pq_canonical_s2": 57.0
+      },
+      "paper": [
+        98.62,
+        2.53,
+        "5/5"
+      ]
+    },
+    "pq_gate_direct": {
+      "n": 1,
+      "mean": 52.375,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_gate_direct_s0": 52.375
+      },
+      "per_seed_final": {
+        "pq_gate_direct_s0": 50.625
+      },
+      "paper": null
+    },
+    "pq_nojepa": {
+      "n": 1,
+      "mean": 61.625,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_nojepa_s0": 61.625
+      },
+      "per_seed_final": {
+        "pq_nojepa_s0": 61.625
+      },
+      "paper": [
+        51.46,
+        1.2,
+        "0/3"
+      ]
+    }
+  },
+  "runs": {
+    "cpu_direct_probe": {
+      "final_test": 54.0,
+      "peak_test": 55.0,
+      "best_val": 58.0,
+      "wall_s": 843.7968864440918,
+      "test8": null,
+      "test10": null
+    },
+    "pq_canonical_s0": {
+      "final_test": 60.5,
+      "peak_test": 65.125,
+      "best_val": 68.0,
+      "wall_s": 3889.4498488903046,
+      "test8": null,
+      "test10": null
+    },
+    "pq_canonical_s1": {
+      "final_test": 57.25,
+      "peak_test": 58.875,
+      "best_val": 59.0,
+      "wall_s": 3888.9051883220673,
+      "test8": null,
+      "test10": null
+    },
+    "pq_canonical_s2": {
+      "final_test": 57.0,
+      "peak_test": 57.0,
+      "best_val": 64.0,
+      "wall_s": 3649.0624508857727,
+      "test8": null,
+      "test10": null
+    },
+    "pq_gate_direct_s0": {
+      "final_test": 50.625,
+      "peak_test": 54.25,
+      "best_val": 59.0,
+      "wall_s": 1069.8166046142578,
+      "test8": null,
+      "test10": null
+    },
+    "pq_nojepa_s0": {
+      "final_test": 61.625,
+      "peak_test": 66.375,
+      "best_val": 68.5,
+      "wall_s": 3889.67857503891,
+      "test8": null,
+      "test10": null
+    }
+  }
+}

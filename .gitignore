@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+runs/**/best.pt
+runs/**/last.pt
+data/tokenizer/

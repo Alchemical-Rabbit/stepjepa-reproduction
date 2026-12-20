@@ -1,0 +1,12 @@
+{
+  "run": "runs/pq_canonical_s0",
+  "ckpt": "last.pt",
+  "epoch": 59,
+  "n_pairs": 200,
+  "matched_pair_pred_latent_cos_mean": 0.91036111921072,
+  "matched_pair_pred_latent_cos_min": 0.5601285696029663,
+  "frac_pairs_cos_gt_0.99": 0.07,
+  "frac_pairs_answer_flips": 0.555,
+  "acc_prompt_visible": 58.75,
+  "acc_prompt_hidden": 58.5
+}

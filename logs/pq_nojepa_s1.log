@@ -1,0 +1,13 @@
+[params] non-embedding=18.88M total=44.54M
+[ep   0] loss=18.9695 val=45.00 test=50.00 (63s)
+[ep   1] loss=4.1888 val=45.00 test=50.00 (126s)
+[ep   2] loss=1.9845 val=45.00 test=50.00 (188s)
+[ep   3] loss=1.6542 val=45.00 test=50.00 (251s)
+[ep   4] loss=1.5501 val=45.00 test=50.00 (314s)
+[ep   5] loss=1.5106 val=48.00 test=47.75 (377s)
+[ep   6] loss=1.4938 val=55.00 test=50.00 (439s)
+[ep   7] loss=1.4443 val=55.00 test=50.00 (502s)
+[ep   8] loss=1.4547 val=55.00 test=50.00 (564s)
+[ep   9] loss=1.4151 val=45.00 test=50.00 (627s)
+[ep  10] loss=1.3737 val=55.00 test=50.00 (690s)
+[ep  11] loss=1.3708 val=54.00 test=50.00 (752s)

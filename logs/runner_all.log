@@ -1,0 +1,9 @@
+[start] pq_canonical_s0 :: train.seed=0
+[start] pq_cot_s0 :: train.seed=0 method=cot
+[start] pq_nojepa_s0 :: train.seed=0 stepjepa.jepa_on=False
+[done]  pq_cot_s0
+[start] pq_canonical_s1 :: train.seed=1
+[done]  pq_nojepa_s0
+[start] pq_canonical_s2 :: train.seed=2
+[done]  pq_canonical_s0
+[start] pq_nojepa_s1 :: train.seed=1 stepjepa.jepa_on=False

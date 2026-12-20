@@ -1,0 +1,28 @@
+{
+  "run": "_chk2_cot",
+  "method": "cot",
+  "seed": 0,
+  "best_val": 54.5,
+  "final_test": 47.875,
+  "peak_test": 49.5,
+  "history": [
+    {
+      "epoch": 0,
+      "val": 0.0,
+      "test": 0.0
+    },
+    {
+      "epoch": 1,
+      "val": 54.5,
+      "test": 49.5
+    },
+    {
+      "epoch": 2,
+      "val": 45.5,
+      "test": 47.875
+    }
+  ],
+  "params_non_emb": 18880896,
+  "params_total": 44542081,
+  "wall_s": 17.516627550125122
+}

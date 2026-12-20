@@ -1,0 +1,38 @@
+{
+  "run": "cpu_direct_probe",
+  "method": "direct",
+  "seed": 0,
+  "best_val": 58.0,
+  "final_test": 54.0,
+  "peak_test": 55.0,
+  "history": [
+    {
+      "epoch": 2,
+      "val": 52.0,
+      "test": 42.5
+    },
+    {
+      "epoch": 5,
+      "val": 53.0,
+      "test": 47.5
+    },
+    {
+      "epoch": 8,
+      "val": 52.0,
+      "test": 42.5
+    },
+    {
+      "epoch": 11,
+      "val": 58.0,
+      "test": 55.0
+    },
+    {
+      "epoch": 14,
+      "val": 57.0,
+      "test": 54.0
+    }
+  ],
+  "params_non_emb": 18880896,
+  "params_total": 44542465,
+  "wall_s": 843.7968864440918
+}

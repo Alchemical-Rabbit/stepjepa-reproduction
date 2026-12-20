@@ -1,0 +1,1 @@
+[{"run_name": "pq_gate_direct_s0", "preset": "prontoqa", "set": {"train.seed": 0, "method": "direct"}}, {"run_name": "pq_gate_cot_s0", "preset": "prontoqa", "set": {"train.seed": 0, "method": "cot"}}]
