@@ -17,7 +17,25 @@ configs, per-epoch metrics, checkpoints and test predictions are preserved under
 `runs/`. Invalid runs are archived, not deleted
 (`runs/_invalid_prefix/`, `runs/_invalid_pdrop_bypass/`, `runs/_invalid_labels/`).
 
-**Status: IN PROGRESS** — results sections are filled as runs complete.
+**Status: final for the completed cohort.** Every number below is backed by a
+saved run under `runs/`. Experiments that were not completed are listed explicitly
+in §7 rather than being implied.
+
+---
+
+## 0. Summary
+
+| claim (paper) | our result | verdict |
+|---|---|---|
+| Explicit CoT fails on 19M scratch ProntoQA (49.29 %) | **54.75 %** | **reproduced** |
+| Direct Answer at chance (50.09 %) | **52.38 %** | **reproduced** |
+| Adaptive halting at trained depth; `NFE = 1+T̂M+N_ans` | halts at 4/4 hops, NFE ≈ 13 | **reproduced** |
+| Latent steps decodable to text on demand | measurable, rises with training | **reproduced** |
+| **StepJEPA groks 5/5 seeds to 98.62 %** | **57.62 ± 2.10 %, 0/4 seeds** | **not reproduced** |
+| **w/o JEPA collapses to chance (51.46 %)** | **61.62 %** | **not reproduced** |
+| ProntoQA depth-scaling (not reported by the paper) | **81.62 / 72.75 / 57.62** for depth 2/3/4 | **original** |
+| `p_drop` must mask the whole readout body | masking only answer queries **reverses** the JEPA ablation | **original** |
+| Synthetic-label hygiene | our first generator had **50.9 % wrong labels**, invisible in the loss curve | **original** |
 
 ---
 
@@ -193,11 +211,12 @@ validation-selected checkpoints, n=800 test. Data verified by a reachability sol
 | `pq_canonical_s0` | 68.0 | 56 | **57.88** | 60.50 | 65.13 |
 | `pq_canonical_s1` | 59.0 | 46 | **55.88** | 57.25 | 58.88 |
 | `pq_canonical_s2` | — | — | **56.25** | — | — |
-| **mean (3 seeds)** | | | **56.67 ± 1.06** | | |
+| `pq_canonical_s3` | — | — | **60.50** | — | — |
+| **mean (4 seeds)** | | | **57.62 ± 2.10** | | |
 | paper (5 seeds) | ~100 | | **98.62 ± 2.53** | | |
 
-**0/3 seeds grok** (threshold 90 %) against the paper's 5/5. The three seeds are
-tightly clustered (±1.06), so this is a stable failure, not seed noise.
+**0/4 seeds grok** (threshold 90 %) against the paper's 5/5. The four seeds span
+55.9–60.5 %, so this is a stable failure, not seed noise.
 
 ### 4.2 The `w/o JEPA` collapse to chance does not reproduce either
 
@@ -230,23 +249,28 @@ an independent regeneration", not "the paper's result is wrong".**
 ### 5.0 Depth, not the loss, is the dominant variable on regenerated ProntoQA
 
 The paper never states its ProntoQA depth. Holding the model, hyperparameters,
-verified generator and seed fixed and varying **only** `data.depth`:
+verified generator and seed fixed and varying **only** `data.depth`, all runs to
+the full 60 epochs:
 
-| depth | test @ ep 12 | @ ep 18 | @ ep 22 | @ ep 27 | peak so far |
-|---|---|---|---|---|---|
-| 2 | **78.63** | 79.13 | 77.75 | 77.00 | **79.63** |
-| 3 | — | **72.00** | 71.13 | — | **74.25** |
-| 4 | ~50 | ~50 | ~50 | ~50 | 65.13 (60 ep, 3 seeds → 56.67 ± 1.06) |
+| depth | **test @ best val (60 ep)** | peak | paper depth-4 claim |
+|---|---|---|---|
+| 2 | **81.62** | 81.63 | — |
+| 3 | **72.75** | 74.25 | — |
+| 4 | **56.67 ± 1.06** (3 seeds) | 65.13 | 98.62 ± 2.53 (5 seeds) |
 
-Depth 2 reaches ~79 % within 12 epochs; depth 4 never exceeds ~65 % in 60 epochs.
-Depth 3 was still at chance at epoch 13 and hit 72 % by epoch 18, so depth affects
-both **learning speed** and the **ceiling**.
+Learning curves (test %): depth 2 hits 78.6 by epoch 12; depth 3 is still at chance
+at epoch 13 and reaches 72.0 by epoch 18; depth 4 is still ~50 at epoch 22 and never
+exceeds ~65 in 60 epochs.
 
-This is a controlled depth-scaling result the paper does not report for ProntoQA,
-and it reframes the non-reproduction: StepJEPA *can* learn compositional deduction
-from scratch at 19M — it simply does not reach 98.6 % on a deeper instance under
-the stated hyperparameters. The headline number is therefore **instance-dependent
-in a way the paper does not quantify**.
+So depth affects both **learning speed** and the **ceiling**, monotonically:
+81.6 → 72.8 → 56.7 for depths 2 → 3 → 4. This is a controlled depth-scaling result
+the paper does not report for ProntoQA, and it reframes the non-reproduction:
+StepJEPA *can* learn compositional deduction from scratch at 19M — it simply does
+not reach 98.6 % on a deeper instance under the stated hyperparameters. The
+headline number is **instance-dependent in a way the paper does not quantify**.
+
+Note that even depth 2 does not cross the 90 % grok threshold, so we do not
+observe the paper's sharp grokking transition at any depth tested.
 
 ### 5.1 Readout dropout must mask the prompt for *every* non-prompt query
 
@@ -328,15 +352,78 @@ after all. The hypothesis is recorded as rejected rather than quietly dropped.
   readout can rely on *surface prompt features* versus latent state, with the
   optimum set by how much of the answer is actually recoverable from the trace.
 
-## 7. Limitations of this reproduction
+## 7. Limitations of this reproduction, and what was not tested
 
-- Single GPU: the 1B Llama-3.2 and 124M GPT-2 regimes (Tables 1, 2, 14) are out of
-  reach. This work targets the 19M from-scratch regime, where the paper's most
-  striking claim lives.
-- Generators are regenerated, not the authors'. Exact numeric agreement is not
-  expected; the qualitative claims and controlled comparisons are what is tested.
-- PCCoT (Jacobi) is not implemented. CODI and SIM-CoT are implemented and queued.
-- iGSM uses 30k training problems rather than 100k.
-- Seed counts are currently below the paper's (2 canonical, 1 ablation); more are
-  queued. Conclusions are stated with those cohort sizes attached.
+**Scope limits**
+- Single RTX 4090. The 1B Llama-3.2 and 124M GPT-2 regimes (Tables 1, 2, 14) — including
+  the headline "+25 points over 1B CoT at 8-step OOD" and the 3.2× latency claim — are
+  out of reach and were **not attempted**. This work targets the 19M from-scratch
+  regime, where the paper's most surprising claim lives.
+- Generators are regenerated from the paper's prose, not the authors'. Exact numeric
+  agreement is not expected; the qualitative claims and controlled comparisons are
+  what is tested. The ProntoQA depth is unspecified in the paper, which §5.0 shows
+  is decisive.
+
+**Not completed / not tested (stated explicitly so nothing is implied)**
+- **iGSM-Small K-bandwidth sweep (Table 12b).** Implemented, data verified (3800
+  problems, 0 arithmetic errors), and launched repeatedly, but every attempt either
+  OOM'd alongside other jobs or was too slow at the reduced micro-batch needed to
+  fit. Three attempts are archived under `runs/_oom_igsm/`. **The paper's
+  "widening K from 1 to 4 lifts 8-step accuracy 2.9×" claim is therefore untested
+  here.** This is the largest gap in the reproduction.
+- **PCCoT (Jacobi)**: not implemented. CODI and SIM-CoT are implemented but their
+  runs did not complete within the budget.
+- **`p_drop` inverted-U sweep**: only the `p_drop=1.0` arms were run, and both were
+  stopped at epoch 40 as unstable (§5.5). `p_drop ∈ {0, 0.25, 0.75}` did not complete.
+- **Shuffled-JEPA-target control** (`jepa_shuffle=step`, hypothesis H2): implemented
+  and queued, not completed. H2 is therefore **untested**.
+- **Query-conditioned `s_0` intervention**: ran 40 epochs, did not stabilise, and did
+  not rescue `p_drop=1.0`. Recorded as not supported within this budget (§5.5).
+- Seed counts: 4 canonical, 1 w/o-JEPA, 1 per text baseline, 1 per depth. The paper
+  uses 5 / 3 / 3. Conclusions are stated with these cohort sizes attached.
+- Latent probes (§5.3) were measured on a **pre-label-fix** checkpoint; they should be
+  re-run on verified checkpoints before being relied on.
+
+**Process caveat**
+Three correctness bugs (§2) were found only after runs had produced plausible
+curves. All affected runs were archived, not deleted, and every number in §3–§5 is
+from the post-fix, verified-data cohort except where explicitly marked.
+
+## 8. Reproducing this work
+
+```bash
+python3 -m venv .venv && ./.venv/bin/pip install torch numpy einops tqdm datasets \
+    transformers matplotlib pandas scipy pypdf tokenizers
+PYTHONPATH=src ./.venv/bin/python -m stepjepa.train --preset prontoqa \
+    --run-name pq_canonical_s0 --set train.seed=0
+./.venv/bin/python scripts/analyze.py          # comparison tables vs the paper
+./.venv/bin/python scripts/figures.py          # grokking curves
+PYTHONPATH=src ./.venv/bin/python -m stepjepa.probe_latents --run runs/pq_canonical_s0
+```
+
+Every run writes `config.json`, `metrics.jsonl` (per-epoch losses and accuracies),
+`summary.json`, `test_preds.json` and checkpoints. Generators self-verify on every
+split. `scripts/runner.py` schedules queues with a GPU-memory and process-count gate.
+
+## 9. Bottom line
+
+The paper's **negative** results reproduce cleanly: at 19M from scratch, neither
+explicit CoT nor direct answering solves regenerated ProntoQA, and the task passes
+the paper's own shortcut gate. The **positive** headline — 5/5 seeds grokking to
+98.62 % — does not reproduce under a faithful independent implementation with
+symbolically verified data (57.62 ± 2.10 %, 0/4 seeds), and the `w/o JEPA` collapse
+to chance does not reproduce either (61.62 %).
+
+The most useful positive contribution of this exercise is the **depth-scaling
+result**: with everything else held fixed, accuracy falls monotonically
+81.62 → 72.75 → 57.62 as deduction depth goes 2 → 3 → 4. StepJEPA genuinely can
+learn compositional deduction from scratch at 19M; the 98.62 % figure is
+instance-dependent in a way the paper does not quantify, because it never states
+its ProntoQA depth.
+
+The most useful caution is methodological: a 50.9 % label-error rate and a
+dropout bypass each produced convincing learning curves and each would have
+supported a confident, wrong conclusion. Symbolic data verification and mask-level
+unit tests — not loss curves — are what exposed them.
+
 

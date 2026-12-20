@@ -14,25 +14,66 @@
       "paper": null
     },
     "pq_canonical": {
-      "n": 3,
-      "mean": 56.666666666666664,
-      "std": 1.0631125685144227,
-      "grok": "0/3",
+      "n": 4,
+      "mean": 57.625,
+      "std": 2.104063528825433,
+      "grok": "0/4",
       "per_seed_val_selected": {
         "pq_canonical_s0": 57.875,
         "pq_canonical_s1": 55.875,
-        "pq_canonical_s2": 56.25
+        "pq_canonical_s2": 56.25,
+        "pq_canonical_s3": 60.5
       },
       "per_seed_final": {
         "pq_canonical_s0": 60.5,
         "pq_canonical_s1": 57.25,
-        "pq_canonical_s2": 57.0
+        "pq_canonical_s2": 57.0,
+        "pq_canonical_s3": 62.125
       },
       "paper": [
         98.62,
         2.53,
         "5/5"
       ]
+    },
+    "pq_depth2": {
+      "n": 1,
+      "mean": 81.625,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_depth2_s0": 81.625
+      },
+      "per_seed_final": {
+        "pq_depth2_s0": 79.875
+      },
+      "paper": null
+    },
+    "pq_depth3": {
+      "n": 1,
+      "mean": 72.75,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_depth3_s0": 72.75
+      },
+      "per_seed_final": {
+        "pq_depth3_s0": 71.75
+      },
+      "paper": null
+    },
+    "pq_gate_cot": {
+      "n": 1,
+      "mean": 54.75,
+      "std": 0.0,
+      "grok": "0/1",
+      "per_seed_val_selected": {
+        "pq_gate_cot_s0": 54.75
+      },
+      "per_seed_final": {
+        "pq_gate_cot_s0": 27.25
+      },
+      "paper": null
     },
     "pq_gate_direct": {
       "n": 1,
@@ -95,6 +136,38 @@
       "peak_test": 57.0,
       "best_val": 64.0,
       "wall_s": 3649.0624508857727,
+      "test8": null,
+      "test10": null
+    },
+    "pq_canonical_s3": {
+      "final_test": 62.125,
+      "peak_test": 64.375,
+      "best_val": 64.5,
+      "wall_s": 3769.617372751236,
+      "test8": null,
+      "test10": null
+    },
+    "pq_depth2_s0": {
+      "final_test": 79.875,
+      "peak_test": 81.625,
+      "best_val": 84.5,
+      "wall_s": 3133.5505278110504,
+      "test8": null,
+      "test10": null
+    },
+    "pq_depth3_s0": {
+      "final_test": 71.75,
+      "peak_test": 74.25,
+      "best_val": 79.0,
+      "wall_s": 3414.152192592621,
+      "test8": null,
+      "test10": null
+    },
+    "pq_gate_cot_s0": {
+      "final_test": 27.25,
+      "peak_test": 54.75,
+      "best_val": 46.0,
+      "wall_s": 1133.3131399154663,
       "test8": null,
       "test10": null
     },

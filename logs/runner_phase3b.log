@@ -1,0 +1,1 @@
+[start] igsm_K2_s0 :: train.seed=0 stepjepa.K=2 stepjepa.latent_pos=shared data.n_train=30000 train.epochs=10 train.micro_batch=8 train.batch_size=128
