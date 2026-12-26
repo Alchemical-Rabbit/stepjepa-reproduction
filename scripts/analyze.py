@@ -110,7 +110,7 @@ def main():
         print(f"{g:26s} {len(vals):2d} {mean:7.2f} {sd:6.2f} {grok:2d}/{len(vals):<2d}  {ps}  "
               + " ".join(f"{v:.1f}" for v in vals))
 
-    print("\n=== iGSM-Small (19M scratch, 30k train, 10 ep) ===")
+    print("\n=== iGSM-Small (19M scratch, 10k train, 10 ep) ===")
     print(f"{'group':16s} {'ID(3-6)':>8s} {'8-step':>8s} {'10-step':>8s}")
     for g, items in sorted(groups.items()):
         if not g.startswith("igsm"):
